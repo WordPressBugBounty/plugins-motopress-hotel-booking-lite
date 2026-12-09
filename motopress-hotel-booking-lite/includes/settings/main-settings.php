@@ -671,4 +671,8 @@ class MainSettings {
 	public function isGuestNameOnCheckoutAllowed(): bool {
 		return get_option( 'mphb_allow_guest_name_on_checkout', true );
 	}
+
+	public function getSeasonYearsAhead(): int {
+		return absint( apply_filters( 'mphb_season_years_ahead', 10 ) );
+	}
 }

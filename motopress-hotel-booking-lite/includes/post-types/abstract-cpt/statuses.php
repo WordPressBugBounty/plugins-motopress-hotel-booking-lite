@@ -7,6 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 abstract class Statuses {
+	public const PREFIX = '';
+
 	protected $postType;
 	protected $statuses = array();
 
@@ -29,6 +31,39 @@ abstract class Statuses {
 
 	public function hasStatus( string $status ): bool {
 		return array_key_exists( $status, $this->statuses );
+	}
+
+	public function prefixStatus( string $status ): string {
+		$prefixedStatus = mphb_prefix( $status, static::PREFIX );
+
+		if ( $this->hasStatus( $prefixedStatus ) ) {
+			return $prefixedStatus;
+		} else {
+			return $status;
+		}
+	}
+
+	/**
+	 * @param string[] $statuses
+	 * @return string[]
+	 */
+	public function prefixStatuses( array $statuses ): array {
+		return array_map( array( $this, 'prefixStatus' ), $statuses );
+	}
+
+	public function unprefixStatus( string $status ): string {
+		return str_replace( static::PREFIX, '', $status );
+	}
+
+	/**
+	 * @param string[] $statuses
+	 * @return string[]
+	 */
+	public function unprefixStatuses( array $statuses ): array {
+		return array_map(
+			fn( $status ) => str_replace( static::PREFIX, '', $status ),
+			$statuses
+		);
 	}
 
 	public function registerStatuses() {

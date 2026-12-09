@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 3.9.6 - 'mphb-p-cancelled' status added.
  */
 class Statuses extends AbstractStatuses {
+	public const PREFIX = 'mphb-p-';
+
 	const STATUS_PENDING   = 'mphb-p-pending';
 	const STATUS_COMPLETED = 'mphb-p-completed';
 	const STATUS_FAILED    = 'mphb-p-failed';

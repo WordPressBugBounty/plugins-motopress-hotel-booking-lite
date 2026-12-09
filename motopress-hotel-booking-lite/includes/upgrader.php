@@ -2,6 +2,7 @@
 
 namespace MPHB;
 
+use MPHB\PostTypes\BookingCPT\Statuses as BookingStatuses;
 use MPHB\Utils\ParseUtils;
 use MPHB\Utils\ArrayUtils;
 
@@ -141,6 +142,9 @@ class Upgrader {
 		),
 		'6.3.0' => array(
 			'prepareGoogleHotelsCalendarSyncForV6_3_0'
+		),
+		'6.6.0' => array(
+			'prefixBookingStatusesForV6_6_0',
 		),
 	);
 
@@ -463,7 +467,7 @@ class Upgrader {
 
 		$atts = array(
 			'fields'     => 'ids',
-			'status'     => 'confirmed',
+			'status'     => BookingStatuses::STATUS_CONFIRMED,
 			'meta_query' => array(
 				array(
 					'key'     => '_mphb_sync_id',
@@ -1273,5 +1277,10 @@ class Upgrader {
 		foreach ( GoogleHotels\GoogleHotelsHelper::getSyncedRoomTypeIds() as $roomTypeId ) {
 			GoogleHotels\RoomTypeSnapshotHelper::createSnapshotsForRoomType( $roomTypeId );
 		}
+	}
+
+	/** @return false|string False on success, or this callback's name to retry. */
+	public function prefixBookingStatusesForV6_6_0() {
+		return Upgrades\BookingStatusMigrator_6_6_0::run() ? false : __FUNCTION__;
 	}
 }

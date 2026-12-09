@@ -42,12 +42,21 @@ class BookingsQuery {
 			$validArgs['room'] = ValidateUtils::parseInt( $args['room'], -1 );
 		}
 
-		if ( isset( $args['start_date'] ) ) {
-			$validArgs['start_date'] = DateUtils::convertDateFormat( $args['start_date'], MPHB()->settings()->dateTime()->getDateFormat(), 'Y-m-d' );
-		}
+		foreach ( array( 'start_date', 'end_date' ) as $name ) {
+			if ( isset( $args[ $name ] ) ) {
+				$validArgs[ $name ] = '';
 
-		if ( isset( $args['end_date'] ) ) {
-			$validArgs['end_date'] = DateUtils::convertDateFormat( $args['end_date'], MPHB()->settings()->dateTime()->getDateFormat(), 'Y-m-d' );
+				if ( ! is_string( $args[ $name ] ) || '' === trim( $args[ $name ] ) || false !== strpos( $args[ $name ], "\0" ) ) {
+					continue;
+				}
+
+				$date   = \DateTime::createFromFormat( '!' . MPHB()->settings()->dateTime()->getDateFormat(), trim( $args[ $name ] ), DateUtils::getSiteTimeZone() );
+				$errors = \DateTime::getLastErrors();
+
+				if ( false !== $date && ( false === $errors || ( 0 === $errors['warning_count'] && 0 === $errors['error_count'] ) ) ) {
+					$validArgs[ $name ] = $date->format( 'Y-m-d' );
+				}
+			}
 		}
 
 		if ( isset( $args['export_imports'] ) ) {
@@ -83,6 +92,14 @@ class BookingsQuery {
 
 		if ( count( $missingFields ) > 0 ) {
 			return new \WP_Error( 'not-enough-data', __( 'Please complete all required fields and try again.', 'motopress-hotel-booking' ), array( 'missing-fields' => $missingFields ) );
+		}
+
+		if ( empty( $args['start_date'] ) || empty( $args['end_date'] ) ) {
+			return new \WP_Error( 'invalid-dates', __( 'Please complete all required fields and try again.', 'motopress-hotel-booking' ) );
+		}
+
+		if ( $args['start_date'] > $args['end_date'] ) {
+			return new \WP_Error( 'invalid-date-range', __( 'Invalid date range.', 'motopress-hotel-booking' ) );
 		}
 
 		// Check columns

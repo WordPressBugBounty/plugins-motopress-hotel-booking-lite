@@ -140,6 +140,7 @@ class AdminScriptManager extends ScriptManager {
 					'displayImportCheckbox'   => $bookingManageCptPage->isCurrentPage() && ! $bookingManageCptPage->isImportedView(),
 					'userId'                  => get_current_user_id(),
 					'isExportingBookings'     => MPHB()->getBookingsExporter()->isInProgress(),
+					'seasonYearsAhead'        => MPHB()->settings()->main()->getSeasonYearsAhead(),
 				),
 			),
 		);

@@ -155,6 +155,10 @@ class ReportsMenuPage extends AbstractMenuPage {
 		$exportColumns = \MPHB\CSV\Bookings\BookingsExporterHelper::getBookingsExportColumns();
 
 		$exportingColumns = MPHB()->settings()->export()->getUserExportColumns( array_keys( $exportColumns ) );
+		$today           = new \DateTimeImmutable( 'now', \MPHB\Utils\DateUtils::getSiteTimeZone() );
+		$dateFormat      = MPHB()->settings()->dateTime()->getDateFormat();
+		$startDate       = $today->modify( 'first day of this month' )->format( $dateFormat );
+		$endDate         = $today->modify( 'last day of this month' )->format( $dateFormat );
 
 		?>
 		<div class="postbox mphb-export-bookings-report">
@@ -170,8 +174,8 @@ class ReportsMenuPage extends AbstractMenuPage {
 					<p>
 						<fieldset>
 							<?php mphb_tmpl_select_html( array( 'name' => 'search_by' ), $searchBy, 'reserved-rooms' ); ?>
-							<input name="start_date" class="mphb-datepick mphb-export-start-date" type="text" value="" placeholder="<?php esc_attr_e( 'Choose start date', 'motopress-hotel-booking' ); ?>" autocomplete="off" inputmode="none" />
-							<input name="end_date" class="mphb-datepick mphb-export-end-date" type="text" value="" placeholder="<?php esc_attr_e( 'Choose end date', 'motopress-hotel-booking' ); ?>" autocomplete="off" inputmode="none" />
+							<input name="start_date" class="mphb-datepick mphb-export-start-date" type="text" value="<?php echo esc_attr( $startDate ); ?>" placeholder="<?php esc_attr_e( 'Choose start date', 'motopress-hotel-booking' ); ?>" autocomplete="off" inputmode="none" />
+							<input name="end_date" class="mphb-datepick mphb-export-end-date" type="text" value="<?php echo esc_attr( $endDate ); ?>" placeholder="<?php esc_attr_e( 'Choose end date', 'motopress-hotel-booking' ); ?>" autocomplete="off" inputmode="none" />
 						</fieldset>
 					</p>
 					<p>

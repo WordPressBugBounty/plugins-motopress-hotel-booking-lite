@@ -7,251 +7,297 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class RoomsRecommendationHelper {
+	// Stop before the 64 MiB budget to allow for temporary allocations and cleanup.
+	private const MAX_ADDITIONAL_MEMORY = 48 * 1048576;
+	private const MIN_MEMORY_HEADROOM   = 16 * 1048576;
+	private const MAX_SEARCH_SECONDS    = 1.0;
+	private const ID_WIDTH              = 20;
+
 	/**
-	 * @param array $availableRooms [ room_type_original_id (int) => available_rooms_count (int) ]
-	 * @return array [ room_type_original_id (int) => rooms_count (int), ... ]
+	 * @param array $availableRooms Room type IDs mapped to available room counts.
+	 * @return array Selected room counts by room type ID, or an empty array if no full fit was found.
 	 */
 	public static function getRecommendedRoomsCombination(
 		array $availableRooms,
 		int $requestedAdultsCount,
 		int $requestedChildrenCount = 0
 	): array {
-
-		if ( empty( $availableRooms ) ||
-			( $requestedAdultsCount <= 0 && $requestedChildrenCount <= 0 )
-		) {
+		$adults   = $requestedAdultsCount;
+		$children = max( 0, $requestedChildrenCount );
+		if ( empty( $availableRooms ) || $adults < 1 ) {
 			return array();
 		}
 
-		$availableRoomsData = array();
+		$initialMemory = memory_get_usage( true );
+		$memoryLimit = self::getMemoryLimit();
+		$deadline = self::getDeadline();
+		if ( ! self::canContinue( $initialMemory, $memoryLimit, $deadline ) ) {
+			return array();
+		}
 
-		foreach ( $availableRooms as $roomTypeOriginalId => $availableRoomsCount ) {
-			$roomType = mphb_rooms_facade()->getRoomTypeById( $roomTypeOriginalId );
+		$settings   = MPHB()->settings()->main();
+		$minAdults  = max( 1, (int) $settings->getMinAdults() );
+		$singleType = $settings->isRecommendAndSearchSingleRoomTypeForRequestedGuestsCount();
+		ksort( $availableRooms, SORT_NUMERIC );
+		$tightest = null;
+		$fewestRooms = null;
+		$guests = $adults + $children;
+		$roomTypes = array();
+		$adultRoomLimit = intdiv( $adults, $minAdults );
 
-			if ( ! $roomType ) {
+		foreach ( $availableRooms as $id => $stock ) {
+			if ( ! self::canContinue( $initialMemory, $memoryLimit, $deadline ) ) {
+				break;
+			}
+			if ( $stock <= 0 ) {
 				continue;
 			}
+			$type = mphb_rooms_facade()->getRoomTypeById( $id );
+			if ( ! self::canContinue( $initialMemory, $memoryLimit, $deadline ) ) {
+				break;
+			}
+			if ( ! $type ) {
+				continue;
+			}
+			$adultLimit = max( 0, $type->getAdultsCapacity() );
+			$childLimit = max( 0, $type->getChildrenCapacity() );
+			$capacity = min( $type->calcTotalCapacity(), $adultLimit + $childLimit );
+			if ( min( $adultLimit, $capacity ) < $minAdults ) {
+				continue;
+			}
+			$adultLimit = min( $adultLimit, $capacity );
+			$childLimit = min( $childLimit, $capacity - $minAdults );
+			$idToken = sprintf( '%0' . self::ID_WIDTH . 'd', $id );
+			if ( ! $singleType ) {
+				$roomTypes[] = array( $stock, $adultLimit, $childLimit, $capacity, $idToken );
+			}
 
-			$roomTotalCapacity = $roomType->calcTotalCapacity();
-
-			if ( 0 < $roomTotalCapacity &&
-				( 0 < $roomType->getAdultsCapacity() || 0 < $roomType->getChildrenCapacity() )
-			) {
-
-				$roomMaxAdultsCount      = min( $roomType->getAdultsCapacity(), $roomTotalCapacity );
-				$roomMaxChildrenCount    = min( $roomType->getChildrenCapacity(), $roomTotalCapacity );
-				$roomMaxTotalGuestsCount = min( $roomTotalCapacity, $roomType->getAdultsCapacity() + $roomType->getChildrenCapacity() ); // Fix absurd big number for total capacity
-
-				$roomMinAdultsCount = max(
-					0,
-					min(
-						( $roomMaxTotalGuestsCount - $roomMaxChildrenCount ),
-						$roomMaxAdultsCount
-					)
-				);
-	
-				$roomMinChildrenCount = max(
-					0,
-					min(
-						( $roomMaxTotalGuestsCount - $roomMaxAdultsCount ),
-						$roomMaxChildrenCount
-					)
-				);
-
-				$minRoomsCountForAdults      = 0 < $roomMaxAdultsCount ? (int) ceil( $requestedAdultsCount / $roomMaxAdultsCount ) : 0;
-				$minRoomsCountForChildren    = 0 < $roomMaxChildrenCount ? (int) ceil( $requestedChildrenCount / $roomMaxChildrenCount ) : 0;
-				$minRoomsCountForTotalGuests = 0 < $roomMaxTotalGuestsCount ? (int) ceil( ( $requestedAdultsCount + $requestedChildrenCount ) / $roomMaxTotalGuestsCount ) : 0;
-		
-				// reduce available rooms count to reduce count of combinations
-				$maxRequiredRoomsCount = min(
-					$availableRoomsCount,
-					max( $minRoomsCountForAdults, $minRoomsCountForChildren, $minRoomsCountForTotalGuests )
-				);
-
-				$availableRoomsData[ $roomTypeOriginalId ] = array(
-					'min_adults_count'       => $roomMinAdultsCount,   // Equal to max_* couterparts, when
-					'min_children_count'     => $roomMinChildrenCount, // total capacity = adults + children
-					'max_adults_count'       => $roomMaxAdultsCount,
-					'max_children_count'     => $roomMaxChildrenCount,
-					'max_total_guests_count' => $roomMaxTotalGuestsCount,
-					'available_rooms_count'  => $maxRequiredRoomsCount,
-				);
+			// For identical rooms, the category and total limits are sufficient
+			// once the required adults per room have been reserved.
+			$count = self::roomsNeeded( $adults, $children, $guests, $adultLimit, $childLimit, $capacity );
+			if ( $count !== null && $count <= $stock && $count <= $adultRoomLimit ) {
+				self::recordFullFit( $count * $capacity, $count, str_repeat( $idToken, $count ), $guests, $tightest, $fewestRooms );
 			}
 		}
 
-		// Sort $availableRoomsData from biggest to lowest capacity (preserving indexes)
-		uasort(
-			$availableRoomsData,
-			function ( $a, $b ) {
-
-				// sort by adults count from biggest to lowest
-				if ( $b['max_adults_count'] !== $a['max_adults_count'] ) {
-					return $b['max_adults_count'] <=> $a['max_adults_count'];
+		if ( $singleType || count( $roomTypes ) < 2 ) {
+			return self::selectFullFit( $tightest, $fewestRooms );
+		}
+		if ( count( $roomTypes ) === 2 ) {
+			[ $stock, $adultLimit, $childLimit, $capacity, $idToken ] = $roomTypes[0];
+			[ $otherStock, $otherAdultLimit, $otherChildLimit, $otherCapacity, $otherIdToken ] = $roomTypes[1];
+			$maxRooms = min( $stock, $adultRoomLimit - 1 );
+			for ( $count = 1; $count <= $maxRooms; ++$count ) {
+				if ( ! self::canContinue( $initialMemory, $memoryLimit, $deadline ) ) {
+					break;
 				}
-
-				// sort by children count from biggest to lowest
-				if ( $b['max_children_count'] !== $a['max_children_count'] ) {
-					return $b['max_children_count'] <=> $a['max_children_count'];
+				// With the first count fixed, any extra rooms of the second type
+				// only increase room count and wasted capacity.
+				$otherCount = self::roomsNeeded(
+					max( 0, $adults - $count * $adultLimit ),
+					max( 0, $children - $count * $childLimit ),
+					max( 0, $guests - $count * $capacity ),
+					$otherAdultLimit,
+					$otherChildLimit,
+					$otherCapacity
+				);
+				if ( $otherCount === null || $otherCount === 0 || $otherCount > $otherStock || $count + $otherCount > $adultRoomLimit ) {
+					continue;
 				}
-
-				return 0;
+				self::recordFullFit(
+					$count * $capacity + $otherCount * $otherCapacity,
+					$count + $otherCount,
+					str_repeat( $idToken, $count ) . str_repeat( $otherIdToken, $otherCount ),
+					$guests,
+					$tightest,
+					$fewestRooms
+				);
 			}
-		);
+			return self::selectFullFit( $tightest, $fewestRooms );
+		}
 
-		// we need to have empty combination to start add each new room type as separate combination
-		$foundCombinations = array( 0 => array() );
+		// Each suffix gives upper bounds on the places still available by category
+		// and in total. Counting all remaining stock can only overestimate a fit.
+		$typeCount = count( $roomTypes );
+		$remainingCapacity = array( $typeCount => array( 0, 0, 0 ) );
+		for ( $index = $typeCount - 1; $index >= 0; --$index ) {
+			if ( ! self::canContinue( $initialMemory, $memoryLimit, $deadline ) ) {
+				return self::selectFullFit( $tightest, $fewestRooms );
+			}
+			[ $stock, $adultLimit, $childLimit, $capacity ] = $roomTypes[ $index ];
+			[ $futureAdults, $futureChildren, $futureGuests ] = $remainingCapacity[ $index + 1 ];
+			$remainingCapacity[ $index ] = array(
+				min( $adults, $futureAdults + $stock * $adultLimit ),
+				min( $children, $futureChildren + $stock * $childLimit ),
+				min( $guests, $futureGuests + $stock * $capacity )
+			);
+		}
+		[ $availableAdults, $availableChildren, $availableGuests ] = $remainingCapacity[0];
+		if ( $availableAdults < $adults || $availableChildren < $children || $availableGuests < $guests ) {
+			return self::selectFullFit( $tightest, $fewestRooms );
+		}
 
-		foreach ( $availableRoomsData as $roomTypeOriginalId => $roomsData ) {
+		// One record per (adults placed, children placed, rooms used). The
+		// fixed-width ID sequence reconstructs the rooms and breaks ties.
+		$states = array( '0/0/0' => array( 0, 0, 0, 0, '' ) );
+		$capacityAt30PercentUnused = $guests * 10 / 7;
+		$capacityBound = $tightest ? max( $tightest[0], $capacityAt30PercentUnused ) : INF;
+		$earlierStock = array();
 
-			for ( $roomsCount = 1; $roomsCount <= $roomsData['available_rooms_count']; $roomsCount++ ) {
+		foreach ( $roomTypes as $index => [ $stock, $adultLimit, $childLimit, $capacity, $idToken ] ) {
+			if ( ! self::canContinue( $initialMemory, $memoryLimit, $deadline ) ) {
+				break;
+			}
+			$profile = "$adultLimit/$childLimit/$capacity";
+			$previousStock = $earlierStock[ $profile ] ?? 0;
+			// Lower IDs already supply every room of this profile a contender can use.
+			if ( ( $previousStock + 1 ) * $capacity > $capacityBound ) {
+				continue;
+			}
+			$earlierStock[ $profile ] = $previousStock + $stock;
 
-				$roomMinAdultsCount   = $roomsData['min_adults_count'];
-				$roomMaxAdultsCount   = $roomsData['max_adults_count'];
-				$roomMinChildrenCount = $roomsData['min_children_count'];
-				$roomMaxChildrenCount = $roomsData['max_children_count'];
-
-				for ( $roomAdultsCount = $roomMinAdultsCount; $roomAdultsCount <= $roomMaxAdultsCount; $roomAdultsCount++ ) {
-
-					for ( $roomChildrenCount = $roomMinChildrenCount; $roomChildrenCount <= $roomMaxChildrenCount; $roomChildrenCount++ ) {
-
-						if ( $roomsData['max_total_guests_count'] !== ( $roomAdultsCount + $roomChildrenCount ) ) {
-							continue;
+			[ $futureAdults, $futureChildren, $futureGuests ] = $remainingCapacity[ $index + 1 ];
+			$next = array();
+			foreach ( $states as $stateKey => $state ) {
+				if ( ! self::canContinue( $initialMemory, $memoryLimit, $deadline ) ) {
+					break 2;
+				}
+				[ $haveAdults, $haveChildren, $used, $total, $ids ] = $state;
+				$needAdults = $adults - $haveAdults;
+				$needChildren = $children - $haveChildren;
+				if ( $total + $needAdults + $needChildren > $capacityBound ) {
+					continue;
+				}
+				$requiredAdults = max( 0, $needAdults - $futureAdults );
+				$requiredChildren = max( 0, $needChildren - $futureChildren );
+				$requiredGuests = max( 0, $needAdults + $needChildren - $futureGuests );
+				// Keep the option of taking zero rooms of this type if it can still work.
+				if ( $requiredAdults === 0 && $requiredChildren === 0 && $requiredGuests === 0 ) {
+					$current = $next[ $stateKey ] ?? null;
+					if ( ! $current || $total < $current[3] || ( $total === $current[3] && strcmp( $ids, $current[4] ) < 0 ) ) {
+						$next[ $stateKey ] = $state;
+					}
+				}
+				$maxRooms = min( $stock, intdiv( $needAdults, $minAdults ) );
+				for ( $count = 1; $count <= $maxRooms; ++$count ) {
+					if ( ! self::canContinue( $initialMemory, $memoryLimit, $deadline ) ) {
+						break 3;
+					}
+					$addedCapacity = $count * $capacity;
+					$newTotal = $total + $addedCapacity;
+					if ( $newTotal > $capacityBound ) {
+						break;
+					}
+					$maxAdults = min( $needAdults, $count * $adultLimit );
+					$maxChildren = min( $needChildren, $count * $childLimit );
+					$newUsed = $used + $count;
+					$newIds = null;
+					// Reserve the checkout minimum in each room. The remaining places
+					// can be shared within the category and total capacity limits.
+					$firstAdult = max( $count * $minAdults, $requiredAdults, $requiredGuests - $maxChildren );
+					for ( $a = $firstAdult; $a <= $maxAdults; ++$a ) {
+						$firstChild = max( $requiredChildren, $requiredGuests - $a, $a === $needAdults ? $needChildren : 0 );
+						$lastChild = min( $maxChildren, $addedCapacity - $a );
+						for ( $c = $firstChild; $c <= $lastChild; ++$c ) {
+							if ( ! self::canContinue( $initialMemory, $memoryLimit, $deadline ) ) {
+								break 5;
+							}
+							if ( $newTotal + ( $needAdults - $a ) + ( $needChildren - $c ) > $capacityBound ) {
+								continue;
+							}
+							$newAdults = $haveAdults + $a;
+							$newChildren = $haveChildren + $c;
+							if ( $newAdults === $adults && $newChildren === $children ) {
+								$newIds = $newIds ?? $ids . str_repeat( $idToken, $count );
+								self::recordFullFit( $newTotal, $newUsed, $newIds, $guests, $tightest, $fewestRooms );
+								// Greater capacity can only win via the fewer-rooms rule.
+								$capacityBound = max( $tightest[0], $capacityAt30PercentUnused );
+								continue;
+							}
+							$key = "$newAdults/$newChildren/$newUsed";
+							$current = $next[ $key ] ?? null;
+							if ( $current && $current[3] < $newTotal ) {
+								continue;
+							}
+							$newIds = $newIds ?? $ids . str_repeat( $idToken, $count );
+							if ( ! $current || $newTotal < $current[3] || strcmp( $newIds, $current[4] ) < 0 ) {
+								$next[ $key ] = array( $newAdults, $newChildren, $newUsed, $newTotal, $newIds );
+							}
 						}
-
-						$combinationKeys = array_keys( $foundCombinations );
-
-						foreach ( $combinationKeys as $combinationKey ) {
-
-							$combinationAdultsCount          = 0;
-							$combinationChildrenCount        = 0;
-							$combinationMaxTotalGuestsCount  = 0;
-							$combinationRoomsCountsByRoomTypeIds = array();
-
-							if ( isset( $foundCombinations[ $combinationKey ]['adults_count'] ) ) {
-
-								$foundCombination                    = $foundCombinations[ $combinationKey ];
-								$combinationAdultsCount              = $foundCombination['adults_count'];
-								$combinationChildrenCount            = $foundCombination['children_count'];
-								$combinationMaxTotalGuestsCount      = $foundCombination['max_total_guests_count'];
-								$combinationRoomsCountsByRoomTypeIds = $foundCombination['rooms_counts_by_room_type_ids'];
-							}
-
-							if ( $combinationAdultsCount < $requestedAdultsCount ||
-								$combinationChildrenCount < $requestedChildrenCount
-							) {
-
-								$newCombinationRoomsCountsByRoomTypeIds = $combinationRoomsCountsByRoomTypeIds;
-
-								if ( isset( $newCombinationRoomsCountsByRoomTypeIds[ $roomTypeOriginalId ] ) ) {
-									$newCombinationRoomsCountsByRoomTypeIds[ $roomTypeOriginalId ]++;
-								} else {
-									$newCombinationRoomsCountsByRoomTypeIds[ $roomTypeOriginalId ] = 1;
-								}
-
-								// make sure combination does not have more rooms than available
-								if ( $availableRoomsData[ $roomTypeOriginalId ]['available_rooms_count'] < $newCombinationRoomsCountsByRoomTypeIds[ $roomTypeOriginalId ] ) {
-									continue;
-								}
-
-								$newCombinationAdultsCount = $combinationAdultsCount + $roomAdultsCount;
-								$newCombinationChildrenCount = $combinationChildrenCount + $roomChildrenCount;
-								$newCombinationMaxTotalGuestsCount = $combinationMaxTotalGuestsCount + $roomsData['max_total_guests_count'];
-								$newCombinationNotFilledGuestsCount = max(
-									0,
-									$newCombinationMaxTotalGuestsCount
-										- min( $newCombinationAdultsCount, $requestedAdultsCount )
-										- min( $newCombinationChildrenCount, $requestedChildrenCount)
-								);
-
-								// generate combination key
-								$newCombinationRoomsForKey = $newCombinationRoomsCountsByRoomTypeIds;
-								ksort( $newCombinationRoomsForKey );
-
-								$newCombinationKey = '';
-
-								foreach ( $newCombinationRoomsForKey as $roomTypeId => $combinationRoomsCount ) {
-									$newCombinationKey .= $roomTypeId . 'x' . $combinationRoomsCount . ',';
-								}
-
-								$newCombinationKey = rtrim( $newCombinationKey, ',' )
-									. '-' . $newCombinationAdultsCount . '-' . $newCombinationChildrenCount;
-
-								if ( ! isset( $foundCombinations[ $newCombinationKey ] ) ) {
-
-									$foundCombinations[ $newCombinationKey ] = array(
-										'adults_count'                  => $newCombinationAdultsCount,
-										'children_count'                => $newCombinationChildrenCount,
-										'max_total_guests_count'        => $newCombinationMaxTotalGuestsCount,
-										'not_filled_guests_count'       => $newCombinationNotFilledGuestsCount,
-										'rooms_counts_by_room_type_ids' => $newCombinationRoomsCountsByRoomTypeIds,
-									);
-								}
-							}
-						} // foreach combination
-					} // for children
-				} // for adults
-			} // for rooms count
-		} // for room type
-
-		// remove first empty combination
-		unset( $foundCombinations[ 0 ] );
-
-		$recommendedCombination                     = array();
-		$recommendedCombinationAdultsCount          = 0;
-		$recommendedCombinationChildrenCount        = 0;
-		$recommendedCombinationNotFilledGuestsCount = 0;
-		$recommendedCombinationRoomsCount           = 0;
-
-		foreach ( $foundCombinations as $combination ) {
-
-			$combinationRoomsCount = array_sum( $combination['rooms_counts_by_room_type_ids'] );
-
-			if (
-				(
-					1 === count( $combination['rooms_counts_by_room_type_ids'] )
-					|| ! MPHB()->settings()->main()->isRecommendAndSearchSingleRoomTypeForRequestedGuestsCount()
-				)
-				&& (
-					// get anything
-					empty( $recommendedCombination )
-
-					// get best combination
-					|| (
-						$combination['adults_count'] >= $requestedAdultsCount
-						&& $combination['children_count'] >= $requestedChildrenCount
-						&& (
-							(
-								// less not_filled_guests_count
-								$combination['not_filled_guests_count'] < $recommendedCombinationNotFilledGuestsCount
-							)
-							||
-							(
-								// less rooms count with max 30% not filled guests count
-								$combinationRoomsCount < $recommendedCombinationRoomsCount
-								&& $combination['not_filled_guests_count'] <= 0.3 * $combination['max_total_guests_count']
-							)
-						)
-					)
-
-					// approximate result if we have no suited one
-					|| (
-						(
-							$recommendedCombinationAdultsCount < $requestedAdultsCount
-							|| $recommendedCombinationChildrenCount < $requestedChildrenCount
-						)
-						&& $combination['adults_count'] >= $recommendedCombinationAdultsCount
-						&& $combination['children_count'] >= $recommendedCombinationChildrenCount
-					)
-				)
-			) {
-				$recommendedCombinationAdultsCount          = $combination['adults_count'];
-				$recommendedCombinationChildrenCount        = $combination['children_count'];
-				$recommendedCombination                     = $combination['rooms_counts_by_room_type_ids'];
-				$recommendedCombinationNotFilledGuestsCount = $combination['not_filled_guests_count'];
-				$recommendedCombinationRoomsCount           = $combinationRoomsCount;
+					}
+				}
 			}
+			if ( empty( $next ) ) {
+				break;
+			}
+			$states = $next;
 		}
+		return self::selectFullFit( $tightest, $fewestRooms );
+	}
 
-		return $recommendedCombination;
+	private static function roomsNeeded( int $adults, int $children, int $guests, int $adultLimit, int $childLimit, int $capacity ): ?int {
+		if ( $children > 0 && $childLimit === 0 ) {
+			return null;
+		}
+		return max(
+			self::divideRoundingUp( $adults, $adultLimit ),
+			$children > 0 ? self::divideRoundingUp( $children, $childLimit ) : 0,
+			self::divideRoundingUp( $guests, $capacity )
+		);
+	}
+
+	private static function divideRoundingUp( int $count, int $perRoom ): int {
+		return intdiv( $count, $perRoom ) + ( $count % $perRoom !== 0 ? 1 : 0 );
+	}
+
+	private static function recordFullFit( $capacity, int $count, string $ids, $guests, ?array &$tightest, ?array &$fewestRooms ): void {
+		if ( self::isBetterFit( $capacity, $count, $ids, $tightest ) ) {
+			$tightest = array( $capacity, $count, $ids );
+		}
+		if ( ( $capacity - $guests ) * 10 <= 3 * $capacity && self::isBetterFit( $count, $capacity, $ids, $fewestRooms ) ) {
+			$fewestRooms = array( $count, $capacity, $ids );
+		}
+	}
+
+	private static function selectFullFit( ?array $tightest, ?array $fewestRooms ): array {
+		if ( ! $tightest ) {
+			return array();
+		}
+		$best = $fewestRooms && $fewestRooms[0] < $tightest[1] ? $fewestRooms : $tightest;
+		return array_count_values( array_map( 'intval', str_split( $best[2], self::ID_WIDTH ) ) );
+	}
+
+	private static function isBetterFit( $priority, $secondary, string $ids, ?array $fit ): bool {
+		if ( $fit === null ) {
+			return true;
+		}
+		$comparison = array( $priority, $secondary ) <=> array( $fit[0], $fit[1] );
+		return $comparison < 0 || ( $comparison === 0 && strcmp( $ids, $fit[2] ) < 0 );
+	}
+
+	private static function canContinue( int $initialMemory, ?float $memoryLimit, float $deadline ): bool {
+		$memory = memory_get_usage( true );
+		return $memory - $initialMemory < self::MAX_ADDITIONAL_MEMORY
+			&& ( $memoryLimit === null || $memoryLimit - $memory > self::MIN_MEMORY_HEADROOM )
+			&& hrtime( true ) < $deadline;
+	}
+
+	private static function getDeadline(): float {
+		$seconds = self::MAX_SEARCH_SECONDS;
+		$executionLimit = (int) ini_get( 'max_execution_time' );
+		if ( $executionLimit > 0 && isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ) {
+			$seconds = min( $seconds, $executionLimit - ( microtime( true ) - $_SERVER['REQUEST_TIME_FLOAT'] ) - 1 );
+		}
+		return hrtime( true ) + $seconds * 1000000000;
+	}
+
+	private static function getMemoryLimit(): ?float {
+		$limit = trim( ini_get( 'memory_limit' ) );
+		$value = (float) $limit;
+		if ( $value < 0 ) {
+			return null;
+		}
+		$units = array( 'g' => 1073741824, 'm' => 1048576, 'k' => 1024 );
+		return $value * ( $units[ strtolower( substr( $limit, -1 ) ) ] ?? 1 );
 	}
 }

@@ -5,13 +5,14 @@ namespace MPHB\PostTypes\BookingCPT;
 use \MPHB\PostTypes\AbstractCPT;
 
 class Statuses extends AbstractCPT\Statuses {
+	public const PREFIX = 'mphb-';
 
-	const STATUS_CONFIRMED       = 'confirmed';
-	const STATUS_PENDING         = 'pending';
-	const STATUS_PENDING_USER    = 'pending-user';
-	const STATUS_PENDING_PAYMENT = 'pending-payment';
-	const STATUS_CANCELLED       = 'cancelled';
-	const STATUS_ABANDONED       = 'abandoned';
+	const STATUS_CONFIRMED       = 'mphb-confirmed';
+	const STATUS_PENDING         = 'mphb-pending';
+	const STATUS_PENDING_USER    = 'mphb-pending-user';
+	const STATUS_PENDING_PAYMENT = 'mphb-pending-payment';
+	const STATUS_CANCELLED       = 'mphb-cancelled';
+	const STATUS_ABANDONED       = 'mphb-abandoned';
 	const STATUS_AUTO_DRAFT      = 'auto-draft';
 
 	public function __construct( $postType ) {

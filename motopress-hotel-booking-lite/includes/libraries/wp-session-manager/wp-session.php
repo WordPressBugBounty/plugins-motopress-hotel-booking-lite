@@ -73,20 +73,38 @@ function wp_session_regenerate_id( $delete_old_session = false ) {
 }
 
 /**
- * Start new or resume existing session.
+ * Initialize the session object without explicitly starting a browser session.
  *
- * Resumes an existing session based on a value sent by the _mphb_wp_session cookie.
+ * Existing WP_SESSION_COOKIE sessions are resumed by the session constructor.
+ * New visitors receive a cookie only on a write or explicit startup.
  *
- * @return bool
+ * @internal Automatic plugins_loaded callback.
+ * @return bool Whether the session object has been initialized.
  */
-function wp_session_start() {
+function wp_session_init() {
 	$wp_session = WP_Session::get_instance();
 	do_action( 'mphb_wp_session_start' );
 
 	return $wp_session->session_started();
 }
 
-add_action( 'plugins_loaded', '\MPHB\Libraries\WP_SessionManager\wp_session_start' );
+add_action( 'plugins_loaded', '\MPHB\Libraries\WP_SessionManager\wp_session_init' );
+
+/**
+ * Explicitly start or resume a browser session using WP_SESSION_COOKIE.
+ *
+ * Call before output when session data will be written later during rendering.
+ * Automatic initialization uses wp_session_init() to keep empty reads cookie-free.
+ *
+ * @return bool Whether the current session cookie has been sent in this request.
+ */
+function wp_session_start() {
+	$wp_session = WP_Session::get_instance();
+	$started    = $wp_session->start();
+	do_action( 'mphb_wp_session_start' );
+
+	return $started;
+}
 
 /**
  * Return the current session status.

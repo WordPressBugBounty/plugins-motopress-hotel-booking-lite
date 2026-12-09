@@ -535,12 +535,7 @@ class SearchResultsShortcode extends AbstractShortcode {
 
 				$roomType = MPHB()->getRoomTypeRepository()->findById( $roomTypeOriginalId );
 
-				$roomTotalCapacity = $roomType->getTotalCapacity();
-				
-				if ( '' === $roomType->getTotalCapacity() ) {
-
-					$roomTotalCapacity = $roomType->getAdultsCapacity() + $roomType->getChildrenCapacity();
-				}
+				$roomTotalCapacity = $roomType->calcTotalCapacity();
 
 				if ( 0 < $roomTotalCapacity &&
 					( 0 < $roomType->getAdultsCapacity() || 0 < $roomType->getChildrenCapacity() )

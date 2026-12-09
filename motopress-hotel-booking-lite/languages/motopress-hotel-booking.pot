@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Hotel Booking 6.5.0\n"
+"Project-Id-Version: Hotel Booking 6.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/motopress-hotel-booking\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-16T12:51:24+00:00\n"
+"POT-Creation-Date: 2026-12-08T13:20:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: motopress-hotel-booking\n"
@@ -339,7 +339,7 @@ msgid "Email"
 msgstr ""
 
 #: includes/admin/customers-list-table.php:215
-#: includes/admin/menu-pages/dashboard-menu-page.php:343
+#: includes/admin/menu-pages/dashboard-menu-page.php:349
 #: includes/admin/menus.php:74
 #: includes/admin/menus.php:75
 #: includes/post-types/booking-cpt.php:242
@@ -372,7 +372,7 @@ msgid "Terms"
 msgstr ""
 
 #: includes/admin/edit-cpt-pages/attributes-edit-cpt-page.php:27
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:86
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:88
 #: includes/admin/edit-cpt-pages/payment-edit-cpt-page.php:55
 #: includes/admin/edit-cpt-pages/rate-edit-cpt-page.php:117
 msgid "Created on:"
@@ -390,66 +390,66 @@ msgstr ""
 msgid "Configure terms"
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:46
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:48
 msgid "Notice: This booking has a payment that hasn’t been charged yet. <a href=\"#mphb_other\">Review and charge the payment.</a>"
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:60
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:62
 #: includes/ajax-api/ajax-actions/get-admin-calendar-booking-info.php:114
 #: includes/post-types/reserved-room-cpt.php:22
 msgid "Reserved Accommodations"
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:61
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:106
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:109
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:63
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:108
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:111
 msgid "Update Booking"
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:62
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:64
 #: includes/admin/edit-cpt-pages/payment-edit-cpt-page.php:17
 msgid "Logs"
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:96
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:98
 #: includes/admin/edit-cpt-pages/payment-edit-cpt-page.php:68
 #: includes/admin/edit-cpt-pages/rate-edit-cpt-page.php:127
 msgid "Delete Permanently"
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:98
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:100
 #: includes/admin/edit-cpt-pages/payment-edit-cpt-page.php:70
 #: includes/admin/edit-cpt-pages/rate-edit-cpt-page.php:129
 msgid "Move to Trash"
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:109
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:111
 #: assets/calendar/index.js:33
 #: assets/dashboard/index.js:40
 msgid "Create Booking"
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:125
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:138
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:127
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:140
 msgid "Resend Email"
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:140
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:142
 msgid "Send a copy of the Approved Booking email to the customer`s email address."
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:156
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:158
 #: templates/edit-booking/edit-reserved-rooms.php:35
 msgid "Edit Accommodations"
 msgstr ""
 
 #. translators: Automatic mode: an automatically generated log entry author, or automatic checkout language selection.
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:179
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:181
 #: includes/payments/gateways/stripe-gateway.php:634
 msgid "Auto"
 msgstr ""
 
-#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:263
+#: includes/admin/edit-cpt-pages/booking-edit-cpt-page.php:265
 msgid "Confirmation email has been sent to customer."
 msgstr ""
 
@@ -507,8 +507,8 @@ msgstr ""
 #: includes/admin/manage-cpt-pages/room-type-manage-cpt-page.php:64
 #: includes/admin/manage-cpt-pages/room-type-manage-cpt-page.php:111
 #: includes/shortcodes/booking-confirmation-shortcode.php:314
-#: includes/shortcodes/search-results-shortcode.php:775
-#: includes/shortcodes/search-results-shortcode.php:933
+#: includes/shortcodes/search-results-shortcode.php:770
+#: includes/shortcodes/search-results-shortcode.php:928
 #: templates/shortcodes/booking-details/booking-details.php:33
 msgid "Total:"
 msgstr ""
@@ -548,7 +548,7 @@ msgstr ""
 #: includes/admin/menu-pages/booking-rules-menu-page.php:404
 #: includes/admin/menu-pages/booking-rules-menu-page.php:453
 #: includes/admin/menu-pages/booking-rules-menu-page.php:502
-#: includes/admin/menu-pages/dashboard-menu-page.php:345
+#: includes/admin/menu-pages/dashboard-menu-page.php:351
 #: includes/admin/menu-pages/taxes-and-fees-menu-page.php:221
 #: includes/admin/menu-pages/taxes-and-fees-menu-page.php:321
 #: includes/admin/menu-pages/taxes-and-fees-menu-page.php:396
@@ -795,7 +795,7 @@ msgstr ""
 #: includes/admin/fields/variable-pricing-field.php:99
 #: includes/admin/menu-pages/edit-booking/edit-control.php:113
 #: includes/script-managers/admin-script-manager.php:114
-#: includes/shortcodes/search-results-shortcode.php:1022
+#: includes/shortcodes/search-results-shortcode.php:1017
 #: includes/views/booking-view.php:400
 #: templates/edit-booking/edit-reserved-rooms.php:70
 #: assets/calendar/index.js:13
@@ -897,7 +897,7 @@ msgstr ""
 #: includes/admin/sync-logs-list-table.php:72
 #: includes/admin/sync-rooms-list-table.php:127
 #: includes/csv/bookings/bookings-exporter-helper.php:72
-#: includes/reports/earnings-report.php:400
+#: includes/reports/earnings-report.php:401
 #: template-functions.php:978
 #: templates/edit-booking/edit-reserved-rooms.php:46
 #: assets/calendar/index.js:36
@@ -972,7 +972,7 @@ msgstr ""
 
 #: includes/admin/manage-cpt-pages/booking-manage-cpt-page.php:16
 #: includes/admin/menu-pages/calendar-menu-page.php:46
-#: includes/admin/menu-pages/dashboard-menu-page.php:329
+#: includes/admin/menu-pages/dashboard-menu-page.php:335
 #: includes/post-types/booking-cpt.php:247
 msgid "New Booking"
 msgstr ""
@@ -1497,7 +1497,7 @@ msgid "Booking Calendar"
 msgstr ""
 
 #: includes/admin/menu-pages/calendar-menu-page.php:85
-#: includes/admin/menu-pages/dashboard-menu-page.php:337
+#: includes/admin/menu-pages/dashboard-menu-page.php:343
 #: includes/admin/menus.php:114
 #: includes/admin/menus.php:115
 #: assets/calendar/index.js:33
@@ -1588,14 +1588,14 @@ msgstr ""
 #: includes/ajax.php:434
 #: includes/script-managers/public-script-manager.php:240
 #: includes/shortcodes/checkout-shortcode/step.php:65
-#: includes/shortcodes/search-results-shortcode.php:684
+#: includes/shortcodes/search-results-shortcode.php:679
 #: includes/utils/parse-utils.php:104
 msgid "Check-in date is not valid."
 msgstr ""
 
 #: includes/admin/menu-pages/create-booking/step.php:137
 #: includes/shortcodes/checkout-shortcode/step.php:68
-#: includes/shortcodes/search-results-shortcode.php:687
+#: includes/shortcodes/search-results-shortcode.php:682
 #: includes/utils/parse-utils.php:111
 msgid "Check-in date cannot be earlier than today."
 msgstr ""
@@ -1603,7 +1603,7 @@ msgstr ""
 #: includes/admin/menu-pages/create-booking/step.php:202
 #: includes/admin/menu-pages/create-booking/step.php:206
 #: includes/advanced/api/controllers/v1/submit-checkout-controller.php:543
-#: includes/shortcodes/search-results-shortcode.php:653
+#: includes/shortcodes/search-results-shortcode.php:648
 #: includes/utils/parse-utils.php:170
 #: includes/utils/parse-utils.php:328
 msgid "Adults number is not valid."
@@ -1615,7 +1615,7 @@ msgstr ""
 #: includes/advanced/api/controllers/v1/submit-checkout-controller.php:553
 #: includes/ajax-api/ajax-actions/update-checkout-info.php:101
 #: includes/ajax.php:496
-#: includes/shortcodes/search-results-shortcode.php:669
+#: includes/shortcodes/search-results-shortcode.php:664
 #: includes/utils/parse-utils.php:189
 #: includes/utils/parse-utils.php:332
 msgid "Children number is not valid."
@@ -1764,13 +1764,13 @@ msgstr ""
 msgid "Customers"
 msgstr ""
 
-#: includes/admin/menu-pages/dashboard-menu-page.php:344
+#: includes/admin/menu-pages/dashboard-menu-page.php:350
 #: includes/post-types/payment-cpt.php:48
 #: assets/dashboard/index.js:64
 msgid "Payments"
 msgstr ""
 
-#: includes/admin/menu-pages/dashboard-menu-page.php:359
+#: includes/admin/menu-pages/dashboard-menu-page.php:365
 #: includes/admin/menu-pages/settings-menu-page.php:1462
 #: includes/admin/menu-pages/settings-menu-page.php:1466
 #: assets/blocks/blocks.js:180
@@ -1785,8 +1785,8 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/menu-pages/dashboard-menu-page.php:399
-#: includes/admin/menu-pages/dashboard-menu-page.php:403
+#: includes/admin/menu-pages/dashboard-menu-page.php:405
+#: includes/admin/menu-pages/dashboard-menu-page.php:409
 #: includes/shortcodes/account-shortcode.php:243
 msgid "Dashboard"
 msgstr ""
@@ -1809,7 +1809,7 @@ msgid "Edit Booking #%d"
 msgstr ""
 
 #: includes/admin/menu-pages/edit-booking-menu-page.php:146
-#: includes/admin/menu-pages/reports-menu-page.php:210
+#: includes/admin/menu-pages/reports-menu-page.php:214
 #: includes/admin/metaboxes/payment-authed-funds-metabox.php:44
 #: assets/calendar/index.js:10
 #: assets/js/admin/admin.js:3770
@@ -2001,7 +2001,7 @@ msgstr ""
 
 #. translators: %d: Total number of calendar synchronization log items remaining after removal.
 #: includes/admin/menu-pages/i-cal-sync-logs-menu-page.php:67
-#: assets/js/admin/admin-ical.js:334
+#: assets/js/admin/admin-ical.js:341
 #, php-format,js-format
 msgid "%d item"
 msgid_plural "%d items"
@@ -2090,8 +2090,8 @@ msgid "Language"
 msgstr ""
 
 #: includes/admin/menu-pages/reports-menu-page.php:52
-#: includes/admin/menu-pages/reports-menu-page.php:220
 #: includes/admin/menu-pages/reports-menu-page.php:224
+#: includes/admin/menu-pages/reports-menu-page.php:228
 msgid "Reports"
 msgstr ""
 
@@ -2128,27 +2128,27 @@ msgstr ""
 msgid "Date of reservation between"
 msgstr ""
 
-#: includes/admin/menu-pages/reports-menu-page.php:161
+#: includes/admin/menu-pages/reports-menu-page.php:165
 msgid "Export Bookings"
 msgstr ""
 
-#: includes/admin/menu-pages/reports-menu-page.php:173
+#: includes/admin/menu-pages/reports-menu-page.php:177
 msgid "Choose start date"
 msgstr ""
 
-#: includes/admin/menu-pages/reports-menu-page.php:174
+#: includes/admin/menu-pages/reports-menu-page.php:178
 msgid "Choose end date"
 msgstr ""
 
-#: includes/admin/menu-pages/reports-menu-page.php:180
+#: includes/admin/menu-pages/reports-menu-page.php:184
 msgid "Also export imported bookings"
 msgstr ""
 
-#: includes/admin/menu-pages/reports-menu-page.php:184
+#: includes/admin/menu-pages/reports-menu-page.php:188
 msgid "Select columns to export"
 msgstr ""
 
-#: includes/admin/menu-pages/reports-menu-page.php:194
+#: includes/admin/menu-pages/reports-menu-page.php:198
 msgid "Generate CSV"
 msgstr ""
 
@@ -2453,7 +2453,7 @@ msgid "Allow customers to log into their existing account during checkout."
 msgstr ""
 
 #: includes/admin/menu-pages/settings-menu-page.php:489
-#: includes/upgrader.php:775
+#: includes/upgrader.php:779
 #: includes/wizard.php:164
 msgid "Booking Cancellation"
 msgstr ""
@@ -3150,7 +3150,7 @@ msgstr ""
 
 #: includes/admin/menu-pages/shortcodes-menu-page.php:122
 #: includes/post-types/season-cpt.php:32
-#: includes/reports/earnings-report.php:346
+#: includes/reports/earnings-report.php:347
 #: assets/js/blocks/group-availability-calendar/index.js:1
 msgid "Start date"
 msgstr ""
@@ -3735,7 +3735,7 @@ msgid "External Calendars"
 msgstr ""
 
 #: includes/admin/room-list-table.php:157
-#: includes/admin/room-list-table.php:212
+#: includes/admin/room-list-table.php:213
 msgid "Sync External Calendars"
 msgstr ""
 
@@ -3745,7 +3745,7 @@ msgctxt "Placeholder for empty accommodation title"
 msgid "(no title)"
 msgstr ""
 
-#: includes/admin/room-list-table.php:186
+#: includes/admin/room-list-table.php:187
 msgid "Download Calendar"
 msgstr ""
 
@@ -4204,7 +4204,8 @@ msgstr ""
 #: includes/ajax-api/ajax-actions/update-booking-notes.php:68
 #: includes/ajax.php:332
 #: includes/ajax.php:376
-#: includes/csv/bookings/bookings-query.php:85
+#: includes/csv/bookings/bookings-query.php:94
+#: includes/csv/bookings/bookings-query.php:98
 msgid "Please complete all required fields and try again."
 msgstr ""
 
@@ -4441,8 +4442,8 @@ msgid "Blocked"
 msgstr ""
 
 #: includes/bookings-calendar.php:633
-#: includes/post-types/booking-cpt/statuses.php:106
-#: includes/reports/data/report-earnings-by-dates-data.php:28
+#: includes/post-types/booking-cpt/statuses.php:107
+#: includes/reports/data/report-earnings-by-dates-data.php:27
 #: assets/calendar/index.js:1
 #: assets/dashboard/index.js:16
 msgctxt "Booking status"
@@ -4451,7 +4452,7 @@ msgstr ""
 
 #: includes/bookings-calendar.php:670
 #: includes/reports/abstract-report.php:46
-#: includes/reports/earnings-report.php:377
+#: includes/reports/earnings-report.php:378
 msgid "Show"
 msgstr ""
 
@@ -4652,6 +4653,18 @@ msgstr ""
 msgid "yd²"
 msgstr ""
 
+#: includes/calendar-feed.php:43
+#: includes/calendar-feed.php:49
+#: includes/csv/bookings/bookings-query.php:102
+msgid "Invalid date range."
+msgstr ""
+
+#. translators: %d: Maximum number of days allowed in the date range
+#: includes/calendar-feed.php:71
+#, php-format
+msgid "The date range cannot exceed %d days."
+msgstr ""
+
 #: includes/core/helpers/price-helper.php:57
 msgctxt "Zero price"
 msgid "Free"
@@ -4827,7 +4840,7 @@ msgstr ""
 msgid "Payment Details"
 msgstr ""
 
-#: includes/csv/bookings/bookings-query.php:92
+#: includes/csv/bookings/bookings-query.php:109
 msgid "Please select columns to export."
 msgstr ""
 
@@ -5220,7 +5233,7 @@ msgid "Link to My Account page"
 msgstr ""
 
 #: includes/emails/templaters/email-templater.php:563
-#: includes/upgrader.php:892
+#: includes/upgrader.php:896
 #: includes/wizard.php:213
 msgid "My Account"
 msgstr ""
@@ -5280,7 +5293,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of adults used in the accommodation or service price calculation.
 #: includes/entities/reserved-service.php:105
-#: includes/shortcodes/search-results-shortcode.php:916
+#: includes/shortcodes/search-results-shortcode.php:911
 #, php-format
 msgid "%d adult"
 msgid_plural "%d adults"
@@ -5289,8 +5302,8 @@ msgstr[1] ""
 
 #. translators: %d: Number of guests used in the accommodation or service price calculation.
 #: includes/entities/reserved-service.php:108
-#: includes/shortcodes/search-results-shortcode.php:908
-#: includes/shortcodes/search-results-shortcode.php:912
+#: includes/shortcodes/search-results-shortcode.php:903
+#: includes/shortcodes/search-results-shortcode.php:907
 #, php-format
 msgid "%d guest"
 msgid_plural "%d guests"
@@ -5543,7 +5556,7 @@ msgid "Your License Key is not set for this website. Please <a href=\"%s\">set a
 msgstr ""
 
 #. translators: Availability restriction caused by a booking of another linked physical accommodation.
-#: includes/linked-rooms.php:181
+#: includes/linked-rooms.php:188
 #: assets/calendar/index.js:1
 msgid "Blocked because the linked accommodation is booked"
 msgstr ""
@@ -5612,7 +5625,7 @@ msgstr ""
 #. translators: %1$s: Test card number. %2$s: Test card CVC code. Keep these values unchanged.
 #: includes/payments/gateways/beanstream-gateway.php:82
 #: includes/payments/gateways/braintree-gateway.php:190
-#: includes/payments/gateways/paypal-gateway.php:99
+#: includes/payments/gateways/paypal-gateway.php:103
 #: includes/payments/gateways/two-checkout-gateway.php:118
 #, php-format
 msgid "Use the card number %1$s with CVC %2$s and a valid expiration date to test a payment."
@@ -5845,24 +5858,24 @@ msgstr ""
 msgid "Manual Payment"
 msgstr ""
 
-#: includes/payments/gateways/paypal-gateway.php:67
-#: includes/payments/gateways/paypal-gateway.php:73
+#: includes/payments/gateways/paypal-gateway.php:71
+#: includes/payments/gateways/paypal-gateway.php:77
 msgid "PayPal"
 msgstr ""
 
-#: includes/payments/gateways/paypal-gateway.php:74
+#: includes/payments/gateways/paypal-gateway.php:78
 msgid "Pay via PayPal"
 msgstr ""
 
-#: includes/payments/gateways/paypal-gateway.php:112
+#: includes/payments/gateways/paypal-gateway.php:116
 msgid "Paypal Business Email"
 msgstr ""
 
-#: includes/payments/gateways/paypal-gateway.php:117
+#: includes/payments/gateways/paypal-gateway.php:121
 msgid "Disable IPN Verification"
 msgstr ""
 
-#: includes/payments/gateways/paypal-gateway.php:118
+#: includes/payments/gateways/paypal-gateway.php:122
 msgid "Specify an IPN listener for a specific payment instead of the listeners specified in your PayPal Profile."
 msgstr ""
 
@@ -5880,65 +5893,65 @@ msgstr ""
 msgid "Payment failed due to invalid currency in PayPal IPN."
 msgstr ""
 
-#: includes/payments/gateways/paypal/ipn-listener.php:202
+#: includes/payments/gateways/paypal/ipn-listener.php:204
 msgid "Payment failed due to invalid amount in PayPal IPN."
 msgstr ""
 
-#: includes/payments/gateways/paypal/ipn-listener.php:217
+#: includes/payments/gateways/paypal/ipn-listener.php:219
 msgid "Payment failed due to invalid purchase key in PayPal IPN."
 msgstr ""
 
-#: includes/payments/gateways/paypal/ipn-listener.php:289
+#: includes/payments/gateways/paypal/ipn-listener.php:291
 msgid "Payment made via eCheck and will clear automatically in 5-8 days."
 msgstr ""
 
 #. translators: PayPal requires a confirmed customer address. Do not narrow this to an email address.
-#: includes/payments/gateways/paypal/ipn-listener.php:295
+#: includes/payments/gateways/paypal/ipn-listener.php:297
 msgid "Payment requires a confirmed customer address and must be accepted manually through PayPal."
 msgstr ""
 
-#: includes/payments/gateways/paypal/ipn-listener.php:300
+#: includes/payments/gateways/paypal/ipn-listener.php:302
 msgid "Payment must be accepted manually through PayPal due to international account regulations."
 msgstr ""
 
-#: includes/payments/gateways/paypal/ipn-listener.php:305
+#: includes/payments/gateways/paypal/ipn-listener.php:307
 msgid "Payment received in non-shop currency and must be accepted manually through PayPal."
 msgstr ""
 
-#: includes/payments/gateways/paypal/ipn-listener.php:311
+#: includes/payments/gateways/paypal/ipn-listener.php:313
 msgid "Payment is being reviewed by PayPal staff as high-risk or in possible violation of government regulations."
 msgstr ""
 
-#: includes/payments/gateways/paypal/ipn-listener.php:316
+#: includes/payments/gateways/paypal/ipn-listener.php:318
 msgid "Payment was sent to unconfirmed or non-registered email address."
 msgstr ""
 
-#: includes/payments/gateways/paypal/ipn-listener.php:321
+#: includes/payments/gateways/paypal/ipn-listener.php:323
 msgid "PayPal account must be upgraded before this payment can be accepted."
 msgstr ""
 
-#: includes/payments/gateways/paypal/ipn-listener.php:326
+#: includes/payments/gateways/paypal/ipn-listener.php:328
 msgid "PayPal account is not verified. Verify account in order to accept this payment."
 msgstr ""
 
-#: includes/payments/gateways/paypal/ipn-listener.php:331
+#: includes/payments/gateways/paypal/ipn-listener.php:333
 msgid "Payment is pending for unknown reasons. Contact PayPal support for assistance."
 msgstr ""
 
 #. translators: %s: Formatted monetary refund amount.
-#: includes/payments/gateways/paypal/ipn-listener.php:352
+#: includes/payments/gateways/paypal/ipn-listener.php:355
 #, php-format
 msgid "Partial PayPal refund processed: %s"
 msgstr ""
 
 #. translators: Unnumbered placeholders in order: payment record ID, refund reason. Use numbered placeholders if reordering.
-#: includes/payments/gateways/paypal/ipn-listener.php:360
+#: includes/payments/gateways/paypal/ipn-listener.php:363
 #, php-format
 msgid "PayPal Payment #%s Refunded for reason: %s"
 msgstr ""
 
 #. translators: %s: PayPal refund transaction ID.
-#: includes/payments/gateways/paypal/ipn-listener.php:365
+#: includes/payments/gateways/paypal/ipn-listener.php:368
 #, php-format
 msgid "PayPal Refund Transaction ID: %s"
 msgstr ""
@@ -6501,28 +6514,28 @@ msgstr ""
 msgid "Uploaded to this booking"
 msgstr ""
 
-#: includes/post-types/booking-cpt/statuses.php:58
+#: includes/post-types/booking-cpt/statuses.php:59
 #: assets/calendar/index.js:1
 #: assets/dashboard/index.js:16
 msgctxt "Booking status"
 msgid "Pending User Confirmation"
 msgstr ""
 
-#: includes/post-types/booking-cpt/statuses.php:63
+#: includes/post-types/booking-cpt/statuses.php:64
 #, php-format
 msgid "Pending User Confirmation <span class=\"count\">(%s)</span>"
 msgid_plural "Pending User Confirmation <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/post-types/booking-cpt/statuses.php:69
+#: includes/post-types/booking-cpt/statuses.php:70
 #: assets/calendar/index.js:1
 #: assets/dashboard/index.js:16
 msgctxt "Booking status"
 msgid "Pending Payment"
 msgstr ""
 
-#: includes/post-types/booking-cpt/statuses.php:74
+#: includes/post-types/booking-cpt/statuses.php:75
 #, php-format
 msgid "Pending Payment <span class=\"count\">(%s)</span>"
 msgid_plural "Pending Payment <span class=\"count\">(%s)</span>"
@@ -6530,7 +6543,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: Booking awaiting manual approval by the property administrator.
-#: includes/post-types/booking-cpt/statuses.php:81
+#: includes/post-types/booking-cpt/statuses.php:82
 #: assets/calendar/index.js:1
 #: assets/dashboard/index.js:16
 msgctxt "Booking status"
@@ -6538,7 +6551,7 @@ msgid "Pending Admin"
 msgstr ""
 
 #. translators: %s: Number of bookings awaiting manual approval by the property administrator.
-#: includes/post-types/booking-cpt/statuses.php:87
+#: includes/post-types/booking-cpt/statuses.php:88
 #, php-format
 msgid "Pending Admin <span class=\"count\">(%s)</span>"
 msgid_plural "Pending Admin <span class=\"count\">(%s)</span>"
@@ -6546,8 +6559,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: Incomplete booking whose confirmation or payment deadline has expired; the accommodation is released for other bookings.
-#: includes/post-types/booking-cpt/statuses.php:94
-#: includes/reports/data/report-earnings-by-dates-data.php:31
+#: includes/post-types/booking-cpt/statuses.php:95
+#: includes/reports/data/report-earnings-by-dates-data.php:30
 #: assets/calendar/index.js:1
 #: assets/dashboard/index.js:16
 msgctxt "Booking status"
@@ -6555,31 +6568,31 @@ msgid "Abandoned"
 msgstr ""
 
 #. translators: %s: Number of incomplete bookings or payments, such as those whose deadline expired. Shared booking/payment status label; not neglected property.
-#: includes/post-types/booking-cpt/statuses.php:100
-#: includes/post-types/payment-cpt/statuses.php:85
+#: includes/post-types/booking-cpt/statuses.php:101
+#: includes/post-types/payment-cpt/statuses.php:87
 #, php-format
 msgid "Abandoned <span class=\"count\">(%s)</span>"
 msgid_plural "Abandoned <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/post-types/booking-cpt/statuses.php:111
+#: includes/post-types/booking-cpt/statuses.php:112
 #, php-format
 msgid "Confirmed <span class=\"count\">(%s)</span>"
 msgid_plural "Confirmed <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/post-types/booking-cpt/statuses.php:117
-#: includes/reports/data/report-earnings-by-dates-data.php:30
+#: includes/post-types/booking-cpt/statuses.php:118
+#: includes/reports/data/report-earnings-by-dates-data.php:29
 #: assets/calendar/index.js:1
 #: assets/dashboard/index.js:16
 msgctxt "Booking status"
 msgid "Cancelled"
 msgstr ""
 
-#: includes/post-types/booking-cpt/statuses.php:122
-#: includes/post-types/payment-cpt/statuses.php:120
+#: includes/post-types/booking-cpt/statuses.php:123
+#: includes/post-types/payment-cpt/statuses.php:122
 #, php-format
 msgid "Cancelled <span class=\"count\">(%s)</span>"
 msgid_plural "Cancelled <span class=\"count\">(%s)</span>"
@@ -6587,8 +6600,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: Unnumbered placeholders in order: previous status label, new status label. Use numbered placeholders if reordering.
-#: includes/post-types/booking-cpt/statuses.php:185
-#: includes/post-types/payment-cpt/statuses.php:229
+#: includes/post-types/booking-cpt/statuses.php:186
+#: includes/post-types/payment-cpt/statuses.php:231
 #, php-format
 msgid "Status changed from %s to %s."
 msgstr ""
@@ -6827,39 +6840,39 @@ msgstr ""
 msgid "Postal Code (ZIP)"
 msgstr ""
 
-#: includes/post-types/payment-cpt/statuses.php:45
+#: includes/post-types/payment-cpt/statuses.php:47
 #: assets/dashboard/index.js:40
 msgctxt "Payment status"
 msgid "Pending"
 msgstr ""
 
-#: includes/post-types/payment-cpt/statuses.php:50
+#: includes/post-types/payment-cpt/statuses.php:52
 #, php-format
 msgid "Pending <span class=\"count\">(%s)</span>"
 msgid_plural "Pending <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/post-types/payment-cpt/statuses.php:56
+#: includes/post-types/payment-cpt/statuses.php:58
 #: assets/dashboard/index.js:40
 msgctxt "Payment status"
 msgid "Completed"
 msgstr ""
 
-#: includes/post-types/payment-cpt/statuses.php:61
+#: includes/post-types/payment-cpt/statuses.php:63
 #, php-format
 msgid "Completed <span class=\"count\">(%s)</span>"
 msgid_plural "Completed <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/post-types/payment-cpt/statuses.php:67
+#: includes/post-types/payment-cpt/statuses.php:69
 #: assets/dashboard/index.js:40
 msgctxt "Payment status"
 msgid "Failed"
 msgstr ""
 
-#: includes/post-types/payment-cpt/statuses.php:72
+#: includes/post-types/payment-cpt/statuses.php:74
 #, php-format
 msgid "Failed <span class=\"count\">(%s)</span>"
 msgid_plural "Failed <span class=\"count\">(%s)</span>"
@@ -6867,48 +6880,48 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: An incomplete payment, such as one not completed before its deadline. Not neglected property or an abandoned building.
-#: includes/post-types/payment-cpt/statuses.php:79
+#: includes/post-types/payment-cpt/statuses.php:81
 #: assets/dashboard/index.js:40
 msgctxt "Payment status"
 msgid "Abandoned"
 msgstr ""
 
 #. translators: Payment awaiting completion or confirmation, including bank transfer, pay on arrival and Stripe processing. Does not necessarily mean funds are authorized or blocked.
-#: includes/post-types/payment-cpt/statuses.php:92
+#: includes/post-types/payment-cpt/statuses.php:94
 #: assets/dashboard/index.js:40
 msgctxt "Payment status"
 msgid "On Hold"
 msgstr ""
 
 #. translators: %s: Number of payments awaiting completion or confirmation; funds are not necessarily authorized or blocked.
-#: includes/post-types/payment-cpt/statuses.php:98
+#: includes/post-types/payment-cpt/statuses.php:100
 #, php-format
 msgid "On Hold <span class=\"count\">(%s)</span>"
 msgid_plural "On Hold <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/post-types/payment-cpt/statuses.php:104
+#: includes/post-types/payment-cpt/statuses.php:106
 #: assets/dashboard/index.js:40
 msgctxt "Payment status"
 msgid "Refunded"
 msgstr ""
 
-#: includes/post-types/payment-cpt/statuses.php:109
+#: includes/post-types/payment-cpt/statuses.php:111
 #, php-format
 msgid "Refunded <span class=\"count\">(%s)</span>"
 msgid_plural "Refunded <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/post-types/payment-cpt/statuses.php:115
+#: includes/post-types/payment-cpt/statuses.php:117
 #: assets/dashboard/index.js:40
 msgctxt "Payment status"
 msgid "Cancelled"
 msgstr ""
 
 #. translators: %s: Payment record ID. The payment is on hold, not the booking itself.
-#: includes/post-types/payment-cpt/statuses.php:181
+#: includes/post-types/payment-cpt/statuses.php:183
 #, php-format
 msgid "Payment (#%s) for this booking is on hold"
 msgstr ""
@@ -7374,7 +7387,7 @@ msgid "Season Info"
 msgstr ""
 
 #: includes/post-types/season-cpt.php:46
-#: includes/reports/earnings-report.php:358
+#: includes/reports/earnings-report.php:359
 msgid "End date"
 msgstr ""
 
@@ -7529,50 +7542,50 @@ msgstr ""
 msgid "Note: this service will appear at checkout only if it is selected in the accommodation type settings."
 msgstr ""
 
-#: includes/reports/data/report-earnings-by-dates-data.php:29
+#: includes/reports/data/report-earnings-by-dates-data.php:28
 msgctxt "Booking status"
 msgid "Pending"
 msgstr ""
 
 #. translators: Total monetary booking sales, not the number of sales or bookings.
-#: includes/reports/earnings-report.php:97
+#: includes/reports/earnings-report.php:98
 msgid "Total Sales"
 msgstr ""
 
-#: includes/reports/earnings-report.php:100
+#: includes/reports/earnings-report.php:101
 msgid "Total Without Taxes"
 msgstr ""
 
-#: includes/reports/earnings-report.php:103
+#: includes/reports/earnings-report.php:104
 msgid "Total Fees"
 msgstr ""
 
-#: includes/reports/earnings-report.php:106
+#: includes/reports/earnings-report.php:107
 msgid "Total Services"
 msgstr ""
 
-#: includes/reports/earnings-report.php:109
+#: includes/reports/earnings-report.php:110
 msgid "Total Discounts"
 msgstr ""
 
-#: includes/reports/earnings-report.php:112
+#: includes/reports/earnings-report.php:113
 msgid "Total Bookings"
 msgstr ""
 
 #. translators: Booking revenue, not profit. The dashboard includes accommodation, services, taxes, and fees.
-#: includes/reports/earnings-report.php:301
+#: includes/reports/earnings-report.php:302
 #: includes/reports/report-filters.php:39
 #: assets/dashboard/index.js:40
 msgid "Revenue"
 msgstr ""
 
-#: includes/reports/earnings-report.php:325
+#: includes/reports/earnings-report.php:326
 #: assets/dashboard/index.js:44
 #: assets/guide/index.js:1
 msgid "Period"
 msgstr ""
 
-#: includes/reports/earnings-report.php:366
+#: includes/reports/earnings-report.php:367
 #: includes/views/create-booking/checkout-view.php:56
 #: includes/views/shortcodes/checkout-view.php:91
 #: assets/calendar/index.js:33
@@ -7580,7 +7593,7 @@ msgid "Apply"
 msgstr ""
 
 #. translators: Unnumbered placeholders in order: date range start, date range end. Use numbered placeholders if reordering.
-#: includes/reports/earnings-report.php:531
+#: includes/reports/earnings-report.php:532
 #, php-format
 msgid "From %s to %s"
 msgstr ""
@@ -7880,18 +7893,18 @@ msgstr ""
 msgid "Choose dates to see relevant prices"
 msgstr ""
 
-#: includes/shortcodes/search-results-shortcode.php:771
+#: includes/shortcodes/search-results-shortcode.php:766
 msgid "Select from available accommodations."
 msgstr ""
 
-#: includes/shortcodes/search-results-shortcode.php:780
-#: includes/shortcodes/search-results-shortcode.php:1026
+#: includes/shortcodes/search-results-shortcode.php:775
+#: includes/shortcodes/search-results-shortcode.php:1021
 #: template-functions.php:844
 msgid "Confirm Reservation"
 msgstr ""
 
 #. translators: %d: Number of adults. If children are present, a separate phrase is appended using the same grammatical construction.
-#: includes/shortcodes/search-results-shortcode.php:811
+#: includes/shortcodes/search-results-shortcode.php:806
 #, php-format
 msgid "Recommended for %d adult"
 msgid_plural "Recommended for %d adults"
@@ -7899,44 +7912,44 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of children. Appended to Recommended for N adults; preserve the leading space and use the same grammatical case.
-#: includes/shortcodes/search-results-shortcode.php:814
+#: includes/shortcodes/search-results-shortcode.php:809
 #, php-format
 msgid " and %d child"
 msgid_plural " and %d children"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/shortcodes/search-results-shortcode.php:818
+#: includes/shortcodes/search-results-shortcode.php:813
 msgid "Recommended for your search"
 msgstr ""
 
 #. translators: %d: Number of guests for whom the accommodation combination is recommended.
-#: includes/shortcodes/search-results-shortcode.php:821
+#: includes/shortcodes/search-results-shortcode.php:816
 #, php-format
 msgid "Recommended for %d guest"
 msgid_plural "Recommended for %d guests"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/shortcodes/search-results-shortcode.php:903
+#: includes/shortcodes/search-results-shortcode.php:898
 msgid "Max occupancy:"
 msgstr ""
 
 #. translators: %d: Number of children an accommodation can host. A capacity label, not a recommendation for children.
-#: includes/shortcodes/search-results-shortcode.php:922
+#: includes/shortcodes/search-results-shortcode.php:917
 #, php-format
 msgid "%d child"
 msgid_plural "%d children"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/shortcodes/search-results-shortcode.php:957
+#: includes/shortcodes/search-results-shortcode.php:952
 #: templates/create-booking/results/reserve-rooms.php:76
 msgid "Reserve"
 msgstr ""
 
 #. translators: %d: Total available accommodation count. Follows a separate quantity selector; preserve the meaning of "of".
-#: includes/shortcodes/search-results-shortcode.php:1015
+#: includes/shortcodes/search-results-shortcode.php:1010
 #, php-format
 msgid "of %d accommodation available."
 msgid_plural "of %d accommodations available."
@@ -7944,7 +7957,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: Verb. To book an accommodation.
-#: includes/shortcodes/search-results-shortcode.php:1025
+#: includes/shortcodes/search-results-shortcode.php:1020
 #: template-functions.php:535
 #: template-functions.php:548
 #: assets/calendar/index.js:4

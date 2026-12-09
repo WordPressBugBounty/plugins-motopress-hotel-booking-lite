@@ -4,6 +4,7 @@ namespace MPHB\Reports;
 
 use MPHB\Reports\Data\ReportEarningsByDatesData;
 use \MPHB\Admin\Fields\FieldFactory;
+use MPHB\PostTypes\BookingCPT\Statuses as BookingStatuses;
 
 class EarningsReport extends AbstractReport {
 
@@ -42,29 +43,29 @@ class EarningsReport extends AbstractReport {
 		$this->currencySymbol = MPHB()->settings()->currency()->getBundle()->getSymbol( strtoupper( MPHB()->settings()->currency()->getCurrencyCode() ) );
 
 		$this->colors = array(
-			'confirmed' => array(
+			BookingStatuses::STATUS_CONFIRMED => array(
 				'totalBookings'   => '#0f500a',
 				'dashes' => '#159f09',
 				'line'   => '#159f09',
 			),
-			'cancelled' => array(
+			BookingStatuses::STATUS_CANCELLED => array(
 				'totalBookings'   => '#9b5757',
 				'dashes' => '#ff9090',
 				'line'   => '#ff9090',
 			),
-			'pending'   => array(
+			BookingStatuses::STATUS_PENDING   => array(
 				'totalBookings'   => '#6b4f21',
 				'dashes' => '#e8ab4b',
 				'line'   => '#e8ab4b',
 			),
-			'abandoned' => array(
+			BookingStatuses::STATUS_ABANDONED => array(
 				'totalBookings'   => '#70706f',
 				'dashes' => '#acacaa',
 				'line'   => '#acacaa',
 			),
 		);
 
-		$this->showDataTypes = array( 'confirmed' );
+		$this->showDataTypes = array( BookingStatuses::STATUS_CONFIRMED );
 
 		$this->data = new ReportEarningsByDatesData( $atts );
 	}

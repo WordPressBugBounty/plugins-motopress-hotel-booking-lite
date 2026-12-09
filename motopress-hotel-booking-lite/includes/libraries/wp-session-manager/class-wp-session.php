@@ -43,6 +43,13 @@ final class WP_Session extends Recursive_ArrayAccess implements \Iterator, \Coun
 	protected $exp_variant;
 
 	/**
+	 * Whether the current session cookie has been sent during this request.
+	 *
+	 * @var bool
+	 */
+	protected $cookie_sent = false;
+
+	/**
 	 * Singleton instance.
 	 *
 	 * @var bool|\MPHB\Libraries\WP_SessionManager\WP_Session
@@ -73,6 +80,7 @@ final class WP_Session extends Recursive_ArrayAccess implements \Iterator, \Coun
 	 * @uses apply_filters Calls `mphb_wp_session_expiration` to determine how long until sessions expire.
 	 */
 	protected function __construct() {
+		$has_session_cookie = false;
 
 		if ( isset( $_COOKIE['WP_SESSION_COOKIE'] ) ) {
 
@@ -85,6 +93,7 @@ final class WP_Session extends Recursive_ArrayAccess implements \Iterator, \Coun
 				$this->set_expiration();
 
 			} else {
+				$has_session_cookie = true;
 
 				$this->session_id  = $cookie_crumbs[0];
 				$this->expires     = absint( $cookie_crumbs[1] );
@@ -104,7 +113,10 @@ final class WP_Session extends Recursive_ArrayAccess implements \Iterator, \Coun
 
 		$this->read_data();
 
-		$this->set_cookie();
+		// Empty session reads must not send a cookie to first-time visitors.
+		if ( $has_session_cookie ) {
+			$this->set_cookie();
+		}
 	}
 
 	/**
@@ -131,16 +143,27 @@ final class WP_Session extends Recursive_ArrayAccess implements \Iterator, \Coun
 	}
 
 	/**
-	 * Set the session cookie
+	 * Send the session cookie before output when a later write is expected.
+	 *
+	 * @return bool Whether the current session cookie has been sent in this request.
+	 */
+	public function start() {
+		return $this->set_cookie();
+	}
+
+	/**
+	 * Set the session cookie.
+	 *
+	 * @return bool Whether the current session cookie has been sent in this request.
 	 */
 	protected function set_cookie() {
 		// do nothing to make sure we do not spam php log
 		// with: PHP Warning: Cannot modify header information - headers already sent
 		// because of some cron (fix for MPI-7906).
-		if ( ! headers_sent() ) {
+		if ( ! $this->cookie_sent && ! headers_sent() ) {
 
 			// samesite is set to None for WP instances running in an iframe embedded on domains different from the WP instance domain
-			setcookie('WP_SESSION_COOKIE', $this->session_id . '||' . $this->expires . '||' . $this->exp_variant, [
+			$this->cookie_sent = setcookie('WP_SESSION_COOKIE', $this->session_id . '||' . $this->expires . '||' . $this->exp_variant, [
 				'expires'  => $this->expires,
 				'path'     => COOKIEPATH,
 				'domain'   => COOKIE_DOMAIN,
@@ -148,6 +171,21 @@ final class WP_Session extends Recursive_ArrayAccess implements \Iterator, \Coun
 				'samesite' => is_ssl() ? 'None' : 'Lax'
 			]);
 		}
+
+		return $this->cookie_sent;
+	}
+
+	/**
+	 * Start persisting the session cookie when data is first assigned.
+	 *
+	 * @param mixed $offset
+	 * @param mixed $data
+	 * @return void
+	 */
+	#[\ReturnTypeWillChange]
+	public function offsetSet( $offset, $data ) {
+		parent::offsetSet( $offset, $data );
+		$this->set_cookie();
 	}
 
 	/**
@@ -214,6 +252,8 @@ final class WP_Session extends Recursive_ArrayAccess implements \Iterator, \Coun
 
 		if ( is_array( $array ) ) {
 			$this->container = $array;
+			$this->dirty     = true;
+			$this->set_cookie();
 			return true;
 		}
 
@@ -230,7 +270,8 @@ final class WP_Session extends Recursive_ArrayAccess implements \Iterator, \Coun
 			delete_option( "_mphb_wp_session_{$this->session_id}" );
 		}
 
-		$this->session_id = $this->generate_id();
+		$this->session_id  = $this->generate_id();
+		$this->cookie_sent = false;
 
 		$this->set_cookie();
 	}

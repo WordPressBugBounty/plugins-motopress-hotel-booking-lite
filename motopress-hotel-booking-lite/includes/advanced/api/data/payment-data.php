@@ -8,6 +8,7 @@ namespace MPHB\Advanced\Api\Data;
 
 use MPHB\Advanced\Api\ApiHelper;
 use MPHB\Entities\Payment;
+use MPHB\PostTypes\PaymentCPT\Statuses as PaymentStatuses;
 use MPHB\Utils\DateUtils;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,26 +21,20 @@ class PaymentData extends AbstractPostData {
 	 */
 	public $entity;
 
-	const STATUS_PREFIX = 'mphb-p-';
-
 	/**
 	 * @return array [$dbStatus => $apiStatus]
 	 */
 	private static function getAvailablePaymentStatuses() {
-		$apiStatuses = array();
-		$dbStatuses  = MPHB()->postTypes()->payment()->statuses()->getStatuses();
-		foreach ( $dbStatuses as $dbStatus => $item ) {
-			$apiStatus     = str_replace( self::STATUS_PREFIX, '', $dbStatus );
-			$apiStatuses[] = $apiStatus;
-		}
+		$dbStatuses  = array_keys( MPHB()->postTypes()->payment()->statuses()->getStatuses() );
+		$apiStatuses = mphb()->postTypes()->payment()->statuses()->unprefixStatuses( $dbStatuses );
 
-		return $apiStatuses;
+		return array_merge( $apiStatuses, $dbStatuses );
 	}
 
 	private static function getDefaultPaymentStatus() {
-		$defaultStatus = \MPHB\PostTypes\PaymentCPT\Statuses::STATUS_PENDING;
+		$defaultStatus = PaymentStatuses::STATUS_PENDING;
 
-		return str_replace( self::STATUS_PREFIX, '', $defaultStatus );
+		return mphb()->postTypes()->payment()->statuses()->unprefixStatus( $defaultStatus );
 	}
 
 	private static function getAvailableGatewayIds() {
@@ -171,11 +166,12 @@ class PaymentData extends AbstractPostData {
 	protected function getStatus() {
 		$status = $this->entity->getStatus();
 
-		return str_replace( self::STATUS_PREFIX, '', $status );
+		return mphb()->postTypes()->payment()->statuses()->unprefixStatus( $status );
 	}
 
 	protected function setStatus( $status ) {
-		$status = self::STATUS_PREFIX . $status;
+		$status = mphb()->postTypes()->payment()->statuses()->prefixStatus( $status );
+
 		$this->entity->setStatus( $status );
 	}
 

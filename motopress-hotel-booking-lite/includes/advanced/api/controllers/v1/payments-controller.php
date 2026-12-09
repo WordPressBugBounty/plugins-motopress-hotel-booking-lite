@@ -151,4 +151,22 @@ class PaymentsController extends AbstractRestObjectController {
 
 		return $links;
 	}
+
+	/**
+	 * Prepare objects query (for get_items()).
+	 *
+	 * @since 4.1.1
+	 *
+	 * @param WP_REST_Request $request Full details about the request.
+	 * @return array
+	 */
+	protected function prepareQuery( $request ) {
+		$queryArgs = parent::prepareQuery( $request );
+
+		if ( isset( $queryArgs['post_status'] ) ) {
+			$queryArgs['post_status'] = mphb()->postTypes()->payment()->statuses()->prefixStatuses( wp_parse_list( $queryArgs['post_status'] ) );
+		}
+
+		return $queryArgs;
+	}
 }

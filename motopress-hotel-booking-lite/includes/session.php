@@ -23,6 +23,22 @@ class Session {
 	}
 
 	/**
+	 * Send the session cookie before output when an integration will write later.
+	 * Automatic first-write startup remains available for writes before output.
+	 *
+	 * For example, in an integration's template_redirect callback, after checking
+	 * that the current request needs session persistence:
+	 *
+	 *     MPHB()->getSession()->start();
+	 *
+	 * @return bool True if the current session cookie was sent in this request;
+	 *              false if headers have already been sent before startup.
+	 */
+	public function start() {
+		return $this->init()->start();
+	}
+
+	/**
 	 * Retrieve session ID
 	 *
 	 * @return string Session ID

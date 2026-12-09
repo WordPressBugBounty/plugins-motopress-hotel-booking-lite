@@ -7,6 +7,7 @@ use MPHB\UsersAndRoles\CapabilitiesAndRoles;
 use MPHB\Crons\SyncGoogleHotelsDataCron;
 use MPHB\GoogleHotels\GoogleHotelsHelper;
 use MPHB\iCal\Queue;
+use MPHB\PostTypes\BookingCPT\Statuses as BookingStatuses;
 
 class DashboardMenuPage extends AbstractMenuPage {
 
@@ -65,7 +66,12 @@ class DashboardMenuPage extends AbstractMenuPage {
 		$today = wp_date( 'Y-m-d' );
 
 		$currencySettings     = MPHB()->settings()->currency();
-		$validBookingStatuses = array( 'pending-user', 'pending-payment', 'pending', 'confirmed' );
+		$validBookingStatuses = array(
+			BookingStatuses::STATUS_PENDING_USER,
+			BookingStatuses::STATUS_PENDING_PAYMENT,
+			BookingStatuses::STATUS_PENDING,
+			BookingStatuses::STATUS_CONFIRMED,
+		);
 		$gatewaysList         = array_map(
 			function ( $gateway ) {
 				$title = $gateway->getTitle();

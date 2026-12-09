@@ -91,6 +91,13 @@ class Season {
 			return;
 		}
 
+		$yearsAhead = MPHB()->settings()->main()->getSeasonYearsAhead();
+		$maxDate = new \DateTime( "+{$yearsAhead} years", DateUtils::getSiteTimeZone() );
+
+		if ( $this->endDate > $maxDate ) {
+			$this->endDate = $maxDate;
+		}
+
 		$this->startDate->setTime( 0, 0 );
 		$this->endDate->setTime( 23, 59, 59, 999 );
 

@@ -2,8 +2,7 @@
 
 namespace MPHB\Reports\Data;
 
-use MPHB\Utils\DateUtils;
-use MPHB\Reports\ReportFilters;
+use MPHB\PostTypes\BookingCPT\Statuses as BookingStatuses;
 
 class ReportEarningsByDatesData extends ReportByDatesData {
 
@@ -25,10 +24,10 @@ class ReportEarningsByDatesData extends ReportByDatesData {
 		parent::__construct( $atts );
 
 		$this->dataTypes = array(
-			'confirmed' => _x( 'Confirmed', 'Booking status', 'motopress-hotel-booking' ),
-			'pending'   => _x( 'Pending', 'Booking status', 'motopress-hotel-booking' ),
-			'cancelled' => _x( 'Cancelled', 'Booking status', 'motopress-hotel-booking' ),
-			'abandoned' => _x( 'Abandoned', 'Booking status', 'motopress-hotel-booking' ),
+			BookingStatuses::STATUS_CONFIRMED => _x( 'Confirmed', 'Booking status', 'motopress-hotel-booking' ),
+			BookingStatuses::STATUS_PENDING   => _x( 'Pending', 'Booking status', 'motopress-hotel-booking' ),
+			BookingStatuses::STATUS_CANCELLED => _x( 'Cancelled', 'Booking status', 'motopress-hotel-booking' ),
+			BookingStatuses::STATUS_ABANDONED => _x( 'Abandoned', 'Booking status', 'motopress-hotel-booking' ),
 		);
 
 		$this->dataFilters = array( 'totalPrice', 'totalWithoutTax', 'totalFees', 'totalServices', 'totalDiscount', 'totalBookings' );
@@ -86,12 +85,18 @@ class ReportEarningsByDatesData extends ReportByDatesData {
 		remove_filter( 'posts_where', array( $this, 'filterBookingsByDates' ), 10, 1 );
 
 		if ( ! empty( $bookings ) ) {
+			$pendingStatuses = array(
+				BookingStatuses::STATUS_PENDING,
+				BookingStatuses::STATUS_PENDING_PAYMENT,
+				BookingStatuses::STATUS_PENDING_USER,
+			);
+
 			foreach ( $bookings as $booking ) {
 				$date   = $booking->getDateTime();
 				$status = $booking->getStatus();
 
-				if ( in_array( $status, array( 'pending', 'pending-payment', 'pending-user' ) ) ) {
-					$dataType = 'pending';
+				if ( in_array( $status, $pendingStatuses ) ) {
+					$dataType = BookingStatuses::STATUS_PENDING;
 				} else {
 					$dataType = $status;
 				}

@@ -42,6 +42,10 @@ class PaypalGateway extends Gateway {
 		return new Paypal\IpnListener( $this );
 	}
 
+	public function getIpnListener(): IpnListener {
+		return $this->ipnListener;
+	}
+
 	/**
 	 * @param bool   $show
 	 * @param string $gatewayId

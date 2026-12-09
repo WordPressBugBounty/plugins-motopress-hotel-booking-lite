@@ -197,10 +197,12 @@ class IpnListener extends Gateways\AbstractNotificationListener {
 	 * @return boolean
 	 */
 	private function checkPaymentAmount() {
+		$paypalAmount  = number_format( (float) $this->input['mc_gross'], 2, '.', '' );
+		$paymentAmount = number_format( (float) $this->payment->getAmount() + $this->payment->getPaymentFee(), 2, '.', '' );
 
-		if ( number_format( (float) $this->input['mc_gross'], 2 ) < number_format( (float) $this->payment->getAmount() + $this->payment->getPaymentFee(), 2 ) ) {
-			$log = __( 'Payment failed due to invalid amount in PayPal IPN.', 'motopress-hotel-booking' );
-			$this->paymentFailed( $log );
+		if ( $paypalAmount < $paymentAmount ) {
+			$this->paymentFailed( __( 'Payment failed due to invalid amount in PayPal IPN.', 'motopress-hotel-booking' ) );
+
 			return false;
 		}
 
@@ -345,9 +347,10 @@ class IpnListener extends Gateways\AbstractNotificationListener {
 			return false;
 		}
 
-		$refundAmount = abs( $this->input['mc_gross'] );
+		$refundAmount  = number_format( abs( $this->input['mc_gross'] ), 2, '.', '' );
+		$paymentAmount = number_format( (float) $this->payment->getAmount() + $this->payment->getPaymentFee(), 2, '.', '' );
 
-		if ( number_format( $refundAmount, 2 ) < number_format( (float) $this->payment->getAmount() + $this->payment->getPaymentFee(), 2 ) ) {
+		if ( $refundAmount < $paymentAmount ) {
 			// translators: %s: Formatted monetary refund amount.
 			$log = sprintf( __( 'Partial PayPal refund processed: %s', 'motopress-hotel-booking' ), empty( $this->input['parent_txn_id'] ) ? $this->input['parent_txn_id'] : '' );
 			$this->payment->addLog( $log );

@@ -2,6 +2,8 @@
 
 namespace MPHB\Admin\EditCPTPages;
 
+use MPHB\PostTypes\BookingCPT\Statuses as BookingStatuses;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -121,7 +123,7 @@ class BookingEditCPTPage extends EditCPTPage {
 	 * @since 3.9.3
 	 */
 	public function addResendEmailMetabox( $post_type, $post ) {
-		if ( $post->post_status == 'confirmed' ) {
+		if ( $post->post_status == BookingStatuses::STATUS_CONFIRMED ) {
 			add_meta_box( 'resendconfirm', __( 'Resend Email', 'motopress-hotel-booking' ), array( $this, 'renderResendMetaBox' ), $this->postType, 'side', 'low' );
 		}
 	}

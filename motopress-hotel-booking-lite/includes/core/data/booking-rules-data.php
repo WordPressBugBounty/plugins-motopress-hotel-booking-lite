@@ -1180,9 +1180,9 @@ class BookingRulesData {
 			$trashedRooms = mphb_rooms_facade()->getTrashedRoomIds( $roomTypeId );
 
 			if ( ! empty( $trashedRooms ) ) {
-				foreach ( array_keys( $blocksByDate ) as $dateStr ) {
-					$blocksByDate[ $dateStr ] = array_filter(
-						$blocksByDate[ $dateStr ],
+				foreach ( array_keys( $blocksByDate ) as $dayStr ) {
+					$blocksByDate[ $dayStr ] = array_filter(
+						$blocksByDate[ $dayStr ],
 						fn( $block ) => ! in_array( $block['room_id'], $trashedRooms )
 					);
 				}
@@ -1193,9 +1193,9 @@ class BookingRulesData {
 				$trashedRoomTypes = mphb_rooms_facade()->getTrashedRoomTypeIds();
 
 				if ( ! empty( $trashedRoomTypes ) ) {
-					foreach ( array_keys( $blocksByDate ) as $dateStr ) {
-						$blocksByDate[ $dateStr ] = array_filter(
-							$blocksByDate[ $dateStr ],
+					foreach ( array_keys( $blocksByDate ) as $dayStr ) {
+						$blocksByDate[ $dayStr ] = array_filter(
+							$blocksByDate[ $dayStr ],
 							fn( $block ) => ! in_array( $block['room_type_id'], $trashedRoomTypes )
 						);
 					}

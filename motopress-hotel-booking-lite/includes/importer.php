@@ -14,8 +14,19 @@ class Importer {
 		add_action( 'import_end', array( $this, 'backfillPostMeta' ), 10 );
 		add_action( 'import_start', array( $this, 'startImportProcess' ) );
 		add_action( 'import_end', array( $this, 'endImportProcess' ), 20 );
+		add_filter( 'wp_import_post_data_processed', array( $this, 'normalizeBookingStatus' ) );
 		add_filter( 'mphb_prevent_handle_booking_status_transition', array( $this, 'isPreventHandleStatusTransition' ), 10, 1 );
 		add_filter( 'mphb_prevent_handle_payment_status_transition', array( $this, 'isPreventHandleStatusTransition' ), 10, 1 );
+	}
+
+	/** Normalize legacy XML statuses before insertion, even if an import stops early. */
+	public function normalizeBookingStatus( array $postData ): array {
+		if ( ( $postData['post_type'] ?? '' ) === MPHB()->postTypes()->booking()->getPostType()
+			&& isset( $postData['post_status'] )
+		) {
+			$postData['post_status'] = MPHB()->postTypes()->booking()->statuses()->prefixStatus( $postData['post_status'] );
+		}
+		return $postData;
 	}
 
 	public function startImportProcess() {

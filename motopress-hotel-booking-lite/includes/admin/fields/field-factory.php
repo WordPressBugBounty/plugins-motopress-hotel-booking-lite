@@ -51,6 +51,9 @@ class FieldFactory {
 			case 'datepicker':
 				return new DatePickerField( $name, $details, $value );
 				break;
+			case 'season-datepicker':
+				return new SeasonDatePickerField( $name, $details, $value );
+				break;
 			case 'timepicker':
 				return new TimePickerField( $name, $details, $value );
 				break;

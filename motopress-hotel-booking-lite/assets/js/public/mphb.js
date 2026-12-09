@@ -2767,331 +2767,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         this.errorsWrapper.addClass('mphb-hide').text('');
       }
     });
-    MPHB.RoomBookSection = can.Control.extend({}, {
-      roomTypeId: null,
-      roomTitle: '',
-      roomPrice: 0,
-      quantitySelect: null,
-      bookButton: null,
-      confirmButton: null,
-      removeButton: null,
-      messageHolder: null,
-      messageWrapper: null,
-      form: null,
-      init: function init(el, args) {
-        this.reservationCart = args.reservationCart;
-        this.roomTypeId = parseInt(el.attr('data-room-type-id'));
-        this.roomTitle = el.attr('data-room-type-title');
-        this.roomPrice = parseFloat(el.attr('data-room-price'));
-        this.confirmButton = el.find('.mphb-confirm-reservation');
-        this.quantitySelect = el.find('.mphb-rooms-quantity');
-        this.messageWrapper = el.find('.mphb-rooms-reservation-message-wrapper');
-        this.messageHolder = el.find('.mphb-rooms-reservation-message');
-      },
-      /**
-       *
-       * @returns {int}
-       */
-      getRoomTypeId: function getRoomTypeId() {
-        return this.roomTypeId;
-      },
-      /**
-       *
-       * @returns {Number}
-       */
-      getPrice: function getPrice() {
-        return this.roomPrice;
-      },
-      '.mphb-book-button click': function mphbBookButton_click(button, e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var quantity = this.quantitySelect.length ? parseInt(this.quantitySelect.val()) : 1;
-        this.reservationCart.addToCart(this.roomTypeId, quantity);
-        if (!MPHB._data.settings.isDirectBooking) {
-          // Add message "N x ... has/have been added to your reservation."
-          // translators: %1$d: Number of accommodations added. %2$s: Accommodation type title. Keep the multiplication and quote entities.
-          var messagePattern = wp.i18n._n('%1$d &times; &ldquo;%2$s&rdquo; has been added to your reservation.', '%1$d &times; &ldquo;%2$s&rdquo; have been added to your reservation.', quantity, 'motopress-hotel-booking');
-          var message = messagePattern.replace('%1$d', quantity).replace('%2$s', this.roomTitle);
-          this.messageHolder.html(message);
-
-          // Show "N x ... has/have been added to your reservation." message
-          // Show "Remove" button
-          // Show "Confirm Reservation" button
-          this.element.addClass('mphb-rooms-added');
-        } else {
-          button.prop('disabled', true);
-
-          // Go to the Checkout immediately
-          this.reservationCart.confirmReservation();
-        }
-      },
-      '.mphb-remove-from-reservation click': function mphbRemoveFromReservation_click(el, e) {
-        e.preventDefault();
-        e.stopPropagation();
-        this.reservationCart.removeFromCart(this.roomTypeId);
-        this.messageHolder.empty();
-        this.element.removeClass('mphb-rooms-added');
-      },
-      '.mphb-confirm-reservation click': function mphbConfirmReservation_click(el, e) {
-        e.preventDefault();
-        e.stopPropagation();
-        this.reservationCart.confirmReservation();
-      }
-    });
-
-    /**
-     *
-     * @requires ./room-book-section.js
-     */
-    MPHB.ReservationCart = can.Control.extend({}, {
-      cartForm: null,
-      cartDetails: null,
-      roomBookSections: {},
-      cartContents: {},
-      init: function init(el, args) {
-        this.cartForm = el.find('#mphb-reservation-cart');
-        this.cartDetails = el.find('.mphb-reservation-details');
-        this.initRoomBookSections(el.find('.mphb-reserve-room-section'));
-      },
-      initRoomBookSections: function initRoomBookSections(sections) {
-        var self = this;
-        var bookSection;
-        $.each(sections, function (index, roomSection) {
-          bookSection = new MPHB.RoomBookSection($(roomSection), {
-            reservationCart: self
-          });
-          self.roomBookSections[bookSection.getRoomTypeId()] = bookSection;
-        });
-      },
-      addToCart: function addToCart(roomTypeId, quantity) {
-        this.cartContents[roomTypeId] = quantity;
-        this.updateCartView();
-        this.updateCartInputs();
-      },
-      removeFromCart: function removeFromCart(roomTypeId) {
-        delete this.cartContents[roomTypeId];
-        this.updateCartView();
-        this.updateCartInputs();
-      },
-      calcRoomsInCart: function calcRoomsInCart() {
-        var count = 0;
-        $.each(this.cartContents, function (roomTypeId, quantity) {
-          count += quantity;
-        });
-        return count;
-      },
-      calcTotalPrice: function calcTotalPrice() {
-        var total = 0;
-        var price = 0;
-        var self = this;
-        $.each(this.cartContents, function (roomTypeId, quantity) {
-          price = self.roomBookSections[roomTypeId].getPrice();
-          total += price * quantity;
-        });
-        return total;
-      },
-      updateCartView: function updateCartView() {
-        if (!$.isEmptyObject(this.cartContents)) {
-          var roomsCount = this.calcRoomsInCart();
-          // translators: %s: Number of accommodations selected. Select the plural form using the actual count.
-          var messageTemplate = wp.i18n._n('%s accommodation selected.', '%s accommodations selected.', roomsCount, 'motopress-hotel-booking');
-          var cartMessage = messageTemplate.replace('%s', roomsCount);
-          this.cartDetails.find('.mphb-cart-message').html(cartMessage);
-          var total = this.calcTotalPrice();
-          var totalMessage = MPHB.format_price(total, {
-            'trim_zeros': true
-          });
-          this.cartDetails.find('.mphb-cart-total-price>.mphb-cart-total-price-value').html(totalMessage);
-          this.cartForm.removeClass('mphb-empty-cart');
-        } else {
-          this.cartForm.addClass('mphb-empty-cart');
-        }
-      },
-      updateCartInputs: function updateCartInputs() {
-        // empty inputs
-        this.cartForm.find('[name^="mphb_rooms_details"]').remove();
-        var self = this;
-        $.each(this.cartContents, function (roomTypeId, quantity) {
-          var input = $('<input />', {
-            name: 'mphb_rooms_details[' + roomTypeId + ']',
-            type: 'hidden',
-            value: quantity
-          });
-          self.cartForm.prepend(input);
-        });
-      },
-      confirmReservation: function confirmReservation() {
-        this.cartForm.submit();
-      }
-    });
-
-    /**
-     *
-     * @requires ./../datepicker.js
-     */
-    MPHB.SearchCheckInDatepicker = MPHB.Datepicker.extend({}, {
-      getDatepickSettings: function getDatepickSettings() {
-        var self = this;
-        return {
-          defaultDate: this.firstAvailableCheckInDate,
-          onShow: function onShow(element, instance) {
-            MPHB.restApiHelper.getAvailabilityData({
-              // We load a day before and day after for availability calculations later
-              start_date: new Date(instance.drawDate.getFullYear(), instance.drawDate.getMonth(), 0),
-              end_date: new Date(instance.drawDate.getFullYear(), instance.drawDate.getMonth() + MPHB._data.settings.numberOfMonthDatepicker, 1)
-            }, function () {
-              self.lock();
-            }, function () {
-              self.form.updateCheckOutLimitations();
-              self.refresh();
-              self.unlock();
-            });
-
-            // 	remove highlight right after calendar was shown
-            // 	to avoide of date highlighting when date is not selected yet
-            element.find('.datepick-highlight').removeClass('datepick-highlight');
-          },
-          onChangeMonthYear: function onChangeMonthYear(year, month) {
-            MPHB.restApiHelper.getAvailabilityData({
-              // We load a day before and day after for availability calculations later
-              start_date: new Date(year, month - 1, 0),
-              end_date: new Date(year, month - 1 + MPHB._data.settings.numberOfMonthDatepicker, 1)
-            }, function () {
-              self.lock();
-            }, function () {
-              self.refresh();
-              self.unlock();
-            });
-          },
-          onSelect: function onSelect(dates) {
-            self.form.updateCheckOutLimitations();
-            if (dates.length > 0 && $.datepick.curInst === $.datepick._getInst(self.element[0])) {
-              self.form.showCheckOutDatepicker();
-            }
-          },
-          onDate: function onDate(date, isCurrentMonth) {
-            var _roomTypeCalendarData;
-            var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData();
-            var calendarDateAttributes = MPHB.calendarHelper.getCalendarDateAttributesFromAvailability(2, date, isCurrentMonth, (_roomTypeCalendarData = roomTypeCalendarData[0]) !== null && _roomTypeCalendarData !== void 0 ? _roomTypeCalendarData : {});
-            return calendarDateAttributes;
-          },
-          pickerClass: 'mphb-datepick-popup mphb-check-in-datepick ' + MPHB._data.settings.datepickerClass
-        };
-      }
-    });
-
-    /**
-     *
-     * @requires ./../datepicker.js
-     */
-    MPHB.SearchCheckOutDatepicker = MPHB.Datepicker.extend({}, {
-      minCheckOutDateForSelection: null,
-      maxCheckOutDateForSelection: null,
-      minStayDateAfterCheckIn: null,
-      maxStayDateAfterCheckIn: null,
-      /**
-       * @param {Date} checkInDate
-       */
-      updateCheckOutLimitations: function updateCheckOutLimitations(checkInDate) {
-        var _roomTypeCalendarData2;
-        if (!checkInDate) {
-          this.minCheckOutDateForSelection = null;
-          this.maxCheckOutDateForSelection = null;
-          this.minStayDateAfterCheckIn = null;
-          this.maxStayDateAfterCheckIn = null;
-          return;
-        }
-        var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData();
-        var result = MPHB.calendarHelper.calculateMinMaxCheckOutDateForSelection(checkInDate, (_roomTypeCalendarData2 = roomTypeCalendarData[0]) !== null && _roomTypeCalendarData2 !== void 0 ? _roomTypeCalendarData2 : {});
-        this.minCheckOutDateForSelection = result.minCheckOutDateForSelection;
-        this.maxCheckOutDateForSelection = result.maxCheckOutDateForSelection;
-        this.minStayDateAfterCheckIn = result.minStayDateAfterCheckIn;
-        this.maxStayDateAfterCheckIn = result.maxStayDateAfterCheckIn;
-        if (!this.getDate() || this.getDate() <= checkInDate) {
-          this.setDate(this.minCheckOutDateForSelection);
-        }
-      },
-      getDatepickSettings: function getDatepickSettings() {
-        var self = this;
-        return {
-          defaultDate: this.firstAvailableCheckInDate,
-          onShow: function onShow(element, instance) {
-            MPHB.restApiHelper.getAvailabilityData({
-              // We load a day before and day after for availability calculations later
-              start_date: new Date(instance.drawDate.getFullYear(), instance.drawDate.getMonth(), 0),
-              end_date: new Date(instance.drawDate.getFullYear(), instance.drawDate.getMonth() + MPHB._data.settings.numberOfMonthDatepicker, 1)
-            }, function () {
-              self.lock();
-            }, function () {
-              self.form.updateCheckOutLimitations();
-              self.refresh();
-              self.unlock();
-            });
-
-            // 	remove highlight right after calendar was shown
-            // 	to avoide of date highlighting when date is not selected yet
-            element.find('.datepick-highlight').removeClass('datepick-highlight');
-          },
-          onChangeMonthYear: function onChangeMonthYear(year, month) {
-            var _self$form$getCheckIn;
-            var instance = $.datepick._getInst(self.element[0]);
-            var calendarDrawDate = new Date(instance.drawDate.getTime());
-            var selectedCheckInDateorToday = (_self$form$getCheckIn = self.form.getCheckInDate()) !== null && _self$form$getCheckIn !== void 0 ? _self$form$getCheckIn : new Date();
-            MPHB.restApiHelper.getAvailabilityData({
-              // We load data from selected check-in date because we need it for updateCheckOutLimitations()
-              start_date: new Date(selectedCheckInDateorToday.getFullYear(), selectedCheckInDateorToday.getMonth(), 0),
-              end_date: new Date(year, month - 1 + MPHB._data.settings.numberOfMonthDatepicker, 1)
-            }, function () {
-              self.lock();
-            }, function () {
-              self.form.updateCheckOutLimitations();
-              var instance = $.datepick._getInst(self.element[0]);
-              // we need to set draw date because it could be changed
-              // after updateCheckOutLimitations() when we set calendar date
-              instance.drawDate = calendarDrawDate;
-              self.refresh();
-              self.unlock();
-            });
-          },
-          onDate: function onDate(date, isCurrentMonth) {
-            var _roomTypeCalendarData3;
-            var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData();
-            var calendarDateAttributes = MPHB.calendarHelper.getCalendarDateAttributesFromAvailability(3, date, isCurrentMonth, (_roomTypeCalendarData3 = roomTypeCalendarData[0]) !== null && _roomTypeCalendarData3 !== void 0 ? _roomTypeCalendarData3 : {}, false, self.form.checkInDatepicker.getDate(), self.minStayDateAfterCheckIn, self.maxStayDateAfterCheckIn, self.minCheckOutDateForSelection, self.maxCheckOutDateForSelection);
-            return calendarDateAttributes;
-          },
-          pickerClass: 'mphb-datepick-popup mphb-check-out-datepick ' + MPHB._data.settings.datepickerClass
-        };
-      }
-    });
-    MPHB.SearchForm = can.Control.extend({}, {
-      checkInDatepicker: null,
-      checkOutDatepicker: null,
-      init: function init($formElement) {
-        var firstAvailableCheckInDateYmd = $formElement.attr('data-first_available_check_in_date');
-        if (!firstAvailableCheckInDateYmd) {
-          firstAvailableCheckInDateYmd = $.datepick.formatDate('yyyy-mm-dd', new Date());
-        }
-        this.checkInDatepicker = new MPHB.SearchCheckInDatepicker($formElement.find('.mphb-datepick[id^="mphb_check_in_date"]'), {
-          form: this,
-          roomTypeId: 0,
-          firstAvailableCheckInDateYmd: firstAvailableCheckInDateYmd
-        });
-        this.checkOutDatepicker = new MPHB.SearchCheckOutDatepicker($formElement.find('.mphb-datepick[id^="mphb_check_out_date"]'), {
-          form: this,
-          roomTypeId: 0,
-          firstAvailableCheckInDateYmd: firstAvailableCheckInDateYmd
-        });
-      },
-      getCheckInDate: function getCheckInDate() {
-        return this.checkInDatepicker.getDate() ? MPHB.Utils.cloneDate(this.checkInDatepicker.getDate()) : null;
-      },
-      updateCheckOutLimitations: function updateCheckOutLimitations() {
-        this.checkOutDatepicker.updateCheckOutLimitations(this.checkInDatepicker.getDate());
-      },
-      showCheckOutDatepicker: function showCheckOutDatepicker() {
-        this.checkOutDatepicker.show();
-      }
-    });
     MPHB.DirectBooking = can.Control.extend({}, {
       reservationForm: null,
       // form.mphb-booking-form
@@ -3459,9 +3134,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             });
           },
           onDate: function onDate(date, isCurrentMonth) {
-            var _roomTypeCalendarData4;
+            var _roomTypeCalendarData;
             var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData([self.roomTypeId], self.isShowPrices, self.isTruncatePrices, self.isShowPricesCurrency);
-            var calendarDateAttributes = MPHB.calendarHelper.getCalendarDateAttributesFromAvailability(1, date, isCurrentMonth, (_roomTypeCalendarData4 = roomTypeCalendarData[self.roomTypeId]) !== null && _roomTypeCalendarData4 !== void 0 ? _roomTypeCalendarData4 : {}, self.isShowPrices);
+            var calendarDateAttributes = MPHB.calendarHelper.getCalendarDateAttributesFromAvailability(1, date, isCurrentMonth, (_roomTypeCalendarData = roomTypeCalendarData[self.roomTypeId]) !== null && _roomTypeCalendarData !== void 0 ? _roomTypeCalendarData : {}, self.isShowPrices);
             if (isCurrentMonth) {
               calendarDateAttributes = self.fillClickableCalendarDateData(calendarDateAttributes, date);
             }
@@ -3473,14 +3148,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             // because checkout selection is not possible
             if (!self.isClickable || 0 === selectedDates.length) return;
             if (!self.isCheckInSelected || self.isCheckInSelected && self.isCheckOutSelected) {
-              var _roomTypeCalendarData5;
+              var _roomTypeCalendarData2;
               self.isCheckInSelected = true;
               self.isCheckOutSelected = false;
 
               //self.calculateMinMaxCheckOutDateForSelection(selectedDates[0]);
 
               var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData([self.roomTypeId], self.isShowPrices, self.isTruncatePrices, self.isShowPricesCurrency);
-              var result = MPHB.calendarHelper.calculateMinMaxCheckOutDateForSelection(selectedDates[0], (_roomTypeCalendarData5 = roomTypeCalendarData[self.roomTypeId]) !== null && _roomTypeCalendarData5 !== void 0 ? _roomTypeCalendarData5 : {});
+              var result = MPHB.calendarHelper.calculateMinMaxCheckOutDateForSelection(selectedDates[0], (_roomTypeCalendarData2 = roomTypeCalendarData[self.roomTypeId]) !== null && _roomTypeCalendarData2 !== void 0 ? _roomTypeCalendarData2 : {});
               self.minCheckOutDateForSelection = result.minCheckOutDateForSelection;
               self.maxCheckOutDateForSelection = result.maxCheckOutDateForSelection;
               self.minStayDateAfterCheckIn = result.minStayDateAfterCheckIn;
@@ -3571,10 +3246,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       },
       doAfterNewCalendarDataLoaded: function doAfterNewCalendarDataLoaded(self) {
         if (self.isCheckInSelected && !self.isCheckOutSelected) {
-          var _roomTypeCalendarData6;
+          var _roomTypeCalendarData3;
           var dates = self.$calendarElement.datepick('getDate');
           var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData([self.roomTypeId], self.isShowPrices, self.isTruncatePrices, self.isShowPricesCurrency);
-          var result = MPHB.calendarHelper.calculateMinMaxCheckOutDateForSelection(dates[0], (_roomTypeCalendarData6 = roomTypeCalendarData[self.roomTypeId]) !== null && _roomTypeCalendarData6 !== void 0 ? _roomTypeCalendarData6 : {});
+          var result = MPHB.calendarHelper.calculateMinMaxCheckOutDateForSelection(dates[0], (_roomTypeCalendarData3 = roomTypeCalendarData[self.roomTypeId]) !== null && _roomTypeCalendarData3 !== void 0 ? _roomTypeCalendarData3 : {});
           self.minCheckOutDateForSelection = result.minCheckOutDateForSelection;
           self.maxCheckOutDateForSelection = result.maxCheckOutDateForSelection;
           self.minStayDateAfterCheckIn = result.minStayDateAfterCheckIn;
@@ -3587,14 +3262,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
       },
       fillClickableCalendarDateData: function fillClickableCalendarDateData(calendarDateData, date) {
-        var _formattedDate, _roomTypeCalendarData7;
+        var _formattedDate, _roomTypeCalendarData4;
         if (!this.isClickable) {
           calendarDateData.selectable = false;
           return calendarDateData;
         }
         var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData([this.roomTypeId], this.isShowPrices, this.isTruncatePrices, this.isShowPricesCurrency);
         var formattedDate = $.datepick.formatDate('yyyy-mm-dd', date);
-        var roomTypeData = (_formattedDate = ((_roomTypeCalendarData7 = roomTypeCalendarData[this.roomTypeId]) !== null && _roomTypeCalendarData7 !== void 0 ? _roomTypeCalendarData7 : {})[formattedDate]) !== null && _formattedDate !== void 0 ? _formattedDate : {};
+        var roomTypeData = (_formattedDate = ((_roomTypeCalendarData4 = roomTypeCalendarData[this.roomTypeId]) !== null && _roomTypeCalendarData4 !== void 0 ? _roomTypeCalendarData4 : {})[formattedDate]) !== null && _formattedDate !== void 0 ? _formattedDate : {};
         if (undefined === roomTypeData || 0 === Object.keys(roomTypeData).length || !roomTypeData.hasOwnProperty('roomTypeStatus')) {
           return calendarDateData;
         }
@@ -3777,9 +3452,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             }
           },
           onDate: function onDate(date, isCurrentMonth) {
-            var _roomTypeCalendarData8;
+            var _roomTypeCalendarData5;
             var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData([self.roomTypeId]);
-            var calendarDateAttributes = MPHB.calendarHelper.getCalendarDateAttributesFromAvailability(2, date, isCurrentMonth, (_roomTypeCalendarData8 = roomTypeCalendarData[self.roomTypeId]) !== null && _roomTypeCalendarData8 !== void 0 ? _roomTypeCalendarData8 : {});
+            var calendarDateAttributes = MPHB.calendarHelper.getCalendarDateAttributesFromAvailability(2, date, isCurrentMonth, (_roomTypeCalendarData5 = roomTypeCalendarData[self.roomTypeId]) !== null && _roomTypeCalendarData5 !== void 0 ? _roomTypeCalendarData5 : {});
             return calendarDateAttributes;
           },
           pickerClass: 'mphb-datepick-popup mphb-check-in-datepick ' + MPHB._data.settings.datepickerClass
@@ -3800,7 +3475,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
        * @param {Date} checkInDate
        */
       updateCheckOutLimitations: function updateCheckOutLimitations(checkInDate) {
-        var _roomTypeCalendarData9;
+        var _roomTypeCalendarData6;
         if (!checkInDate) {
           this.minCheckOutDateForSelection = null;
           this.maxCheckOutDateForSelection = null;
@@ -3810,7 +3485,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return;
         }
         var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData([this.roomTypeId]);
-        var result = MPHB.calendarHelper.calculateMinMaxCheckOutDateForSelection(checkInDate, (_roomTypeCalendarData9 = roomTypeCalendarData[this.roomTypeId]) !== null && _roomTypeCalendarData9 !== void 0 ? _roomTypeCalendarData9 : {});
+        var result = MPHB.calendarHelper.calculateMinMaxCheckOutDateForSelection(checkInDate, (_roomTypeCalendarData6 = roomTypeCalendarData[this.roomTypeId]) !== null && _roomTypeCalendarData6 !== void 0 ? _roomTypeCalendarData6 : {});
         this.minCheckOutDateForSelection = result.minCheckOutDateForSelection;
         this.maxCheckOutDateForSelection = result.maxCheckOutDateForSelection;
         this.minStayDateAfterCheckIn = result.minStayDateAfterCheckIn;
@@ -3858,13 +3533,338 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             self.element.trigger('change');
           },
           onDate: function onDate(date, isCurrentMonth) {
-            var _roomTypeCalendarData0;
+            var _roomTypeCalendarData7;
             var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData([self.roomTypeId]);
-            var calendarDateAttributes = MPHB.calendarHelper.getCalendarDateAttributesFromAvailability(3, date, isCurrentMonth, (_roomTypeCalendarData0 = roomTypeCalendarData[self.roomTypeId]) !== null && _roomTypeCalendarData0 !== void 0 ? _roomTypeCalendarData0 : {}, false, self.form.checkInDatepicker.getDate(), self.minStayDateAfterCheckIn, self.maxStayDateAfterCheckIn, self.minCheckOutDateForSelection, self.maxCheckOutDateForSelection);
+            var calendarDateAttributes = MPHB.calendarHelper.getCalendarDateAttributesFromAvailability(3, date, isCurrentMonth, (_roomTypeCalendarData7 = roomTypeCalendarData[self.roomTypeId]) !== null && _roomTypeCalendarData7 !== void 0 ? _roomTypeCalendarData7 : {}, false, self.form.checkInDatepicker.getDate(), self.minStayDateAfterCheckIn, self.maxStayDateAfterCheckIn, self.minCheckOutDateForSelection, self.maxCheckOutDateForSelection);
             return calendarDateAttributes;
           },
           pickerClass: 'mphb-datepick-popup mphb-check-out-datepick ' + MPHB._data.settings.datepickerClass
         };
+      }
+    });
+
+    /**
+     *
+     * @requires ./../datepicker.js
+     */
+    MPHB.SearchCheckInDatepicker = MPHB.Datepicker.extend({}, {
+      getDatepickSettings: function getDatepickSettings() {
+        var self = this;
+        return {
+          defaultDate: this.firstAvailableCheckInDate,
+          onShow: function onShow(element, instance) {
+            MPHB.restApiHelper.getAvailabilityData({
+              // We load a day before and day after for availability calculations later
+              start_date: new Date(instance.drawDate.getFullYear(), instance.drawDate.getMonth(), 0),
+              end_date: new Date(instance.drawDate.getFullYear(), instance.drawDate.getMonth() + MPHB._data.settings.numberOfMonthDatepicker, 1)
+            }, function () {
+              self.lock();
+            }, function () {
+              self.form.updateCheckOutLimitations();
+              self.refresh();
+              self.unlock();
+            });
+
+            // 	remove highlight right after calendar was shown
+            // 	to avoide of date highlighting when date is not selected yet
+            element.find('.datepick-highlight').removeClass('datepick-highlight');
+          },
+          onChangeMonthYear: function onChangeMonthYear(year, month) {
+            MPHB.restApiHelper.getAvailabilityData({
+              // We load a day before and day after for availability calculations later
+              start_date: new Date(year, month - 1, 0),
+              end_date: new Date(year, month - 1 + MPHB._data.settings.numberOfMonthDatepicker, 1)
+            }, function () {
+              self.lock();
+            }, function () {
+              self.refresh();
+              self.unlock();
+            });
+          },
+          onSelect: function onSelect(dates) {
+            self.form.updateCheckOutLimitations();
+            if (dates.length > 0 && $.datepick.curInst === $.datepick._getInst(self.element[0])) {
+              self.form.showCheckOutDatepicker();
+            }
+          },
+          onDate: function onDate(date, isCurrentMonth) {
+            var _roomTypeCalendarData8;
+            var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData();
+            var calendarDateAttributes = MPHB.calendarHelper.getCalendarDateAttributesFromAvailability(2, date, isCurrentMonth, (_roomTypeCalendarData8 = roomTypeCalendarData[0]) !== null && _roomTypeCalendarData8 !== void 0 ? _roomTypeCalendarData8 : {});
+            return calendarDateAttributes;
+          },
+          pickerClass: 'mphb-datepick-popup mphb-check-in-datepick ' + MPHB._data.settings.datepickerClass
+        };
+      }
+    });
+
+    /**
+     *
+     * @requires ./../datepicker.js
+     */
+    MPHB.SearchCheckOutDatepicker = MPHB.Datepicker.extend({}, {
+      minCheckOutDateForSelection: null,
+      maxCheckOutDateForSelection: null,
+      minStayDateAfterCheckIn: null,
+      maxStayDateAfterCheckIn: null,
+      /**
+       * @param {Date} checkInDate
+       */
+      updateCheckOutLimitations: function updateCheckOutLimitations(checkInDate) {
+        var _roomTypeCalendarData9;
+        if (!checkInDate) {
+          this.minCheckOutDateForSelection = null;
+          this.maxCheckOutDateForSelection = null;
+          this.minStayDateAfterCheckIn = null;
+          this.maxStayDateAfterCheckIn = null;
+          return;
+        }
+        var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData();
+        var result = MPHB.calendarHelper.calculateMinMaxCheckOutDateForSelection(checkInDate, (_roomTypeCalendarData9 = roomTypeCalendarData[0]) !== null && _roomTypeCalendarData9 !== void 0 ? _roomTypeCalendarData9 : {});
+        this.minCheckOutDateForSelection = result.minCheckOutDateForSelection;
+        this.maxCheckOutDateForSelection = result.maxCheckOutDateForSelection;
+        this.minStayDateAfterCheckIn = result.minStayDateAfterCheckIn;
+        this.maxStayDateAfterCheckIn = result.maxStayDateAfterCheckIn;
+        if (!this.getDate() || this.getDate() <= checkInDate) {
+          this.setDate(this.minCheckOutDateForSelection);
+        }
+      },
+      getDatepickSettings: function getDatepickSettings() {
+        var self = this;
+        return {
+          defaultDate: this.firstAvailableCheckInDate,
+          onShow: function onShow(element, instance) {
+            MPHB.restApiHelper.getAvailabilityData({
+              // We load a day before and day after for availability calculations later
+              start_date: new Date(instance.drawDate.getFullYear(), instance.drawDate.getMonth(), 0),
+              end_date: new Date(instance.drawDate.getFullYear(), instance.drawDate.getMonth() + MPHB._data.settings.numberOfMonthDatepicker, 1)
+            }, function () {
+              self.lock();
+            }, function () {
+              self.form.updateCheckOutLimitations();
+              self.refresh();
+              self.unlock();
+            });
+
+            // 	remove highlight right after calendar was shown
+            // 	to avoide of date highlighting when date is not selected yet
+            element.find('.datepick-highlight').removeClass('datepick-highlight');
+          },
+          onChangeMonthYear: function onChangeMonthYear(year, month) {
+            var _self$form$getCheckIn;
+            var instance = $.datepick._getInst(self.element[0]);
+            var calendarDrawDate = new Date(instance.drawDate.getTime());
+            var selectedCheckInDateorToday = (_self$form$getCheckIn = self.form.getCheckInDate()) !== null && _self$form$getCheckIn !== void 0 ? _self$form$getCheckIn : new Date();
+            MPHB.restApiHelper.getAvailabilityData({
+              // We load data from selected check-in date because we need it for updateCheckOutLimitations()
+              start_date: new Date(selectedCheckInDateorToday.getFullYear(), selectedCheckInDateorToday.getMonth(), 0),
+              end_date: new Date(year, month - 1 + MPHB._data.settings.numberOfMonthDatepicker, 1)
+            }, function () {
+              self.lock();
+            }, function () {
+              self.form.updateCheckOutLimitations();
+              var instance = $.datepick._getInst(self.element[0]);
+              // we need to set draw date because it could be changed
+              // after updateCheckOutLimitations() when we set calendar date
+              instance.drawDate = calendarDrawDate;
+              self.refresh();
+              self.unlock();
+            });
+          },
+          onDate: function onDate(date, isCurrentMonth) {
+            var _roomTypeCalendarData0;
+            var roomTypeCalendarData = MPHB.restApiHelper.getCachedAvailabilityData();
+            var calendarDateAttributes = MPHB.calendarHelper.getCalendarDateAttributesFromAvailability(3, date, isCurrentMonth, (_roomTypeCalendarData0 = roomTypeCalendarData[0]) !== null && _roomTypeCalendarData0 !== void 0 ? _roomTypeCalendarData0 : {}, false, self.form.checkInDatepicker.getDate(), self.minStayDateAfterCheckIn, self.maxStayDateAfterCheckIn, self.minCheckOutDateForSelection, self.maxCheckOutDateForSelection);
+            return calendarDateAttributes;
+          },
+          pickerClass: 'mphb-datepick-popup mphb-check-out-datepick ' + MPHB._data.settings.datepickerClass
+        };
+      }
+    });
+    MPHB.SearchForm = can.Control.extend({}, {
+      checkInDatepicker: null,
+      checkOutDatepicker: null,
+      init: function init($formElement) {
+        var firstAvailableCheckInDateYmd = $formElement.attr('data-first_available_check_in_date');
+        if (!firstAvailableCheckInDateYmd) {
+          firstAvailableCheckInDateYmd = $.datepick.formatDate('yyyy-mm-dd', new Date());
+        }
+        this.checkInDatepicker = new MPHB.SearchCheckInDatepicker($formElement.find('.mphb-datepick[id^="mphb_check_in_date"]'), {
+          form: this,
+          roomTypeId: 0,
+          firstAvailableCheckInDateYmd: firstAvailableCheckInDateYmd
+        });
+        this.checkOutDatepicker = new MPHB.SearchCheckOutDatepicker($formElement.find('.mphb-datepick[id^="mphb_check_out_date"]'), {
+          form: this,
+          roomTypeId: 0,
+          firstAvailableCheckInDateYmd: firstAvailableCheckInDateYmd
+        });
+      },
+      getCheckInDate: function getCheckInDate() {
+        return this.checkInDatepicker.getDate() ? MPHB.Utils.cloneDate(this.checkInDatepicker.getDate()) : null;
+      },
+      updateCheckOutLimitations: function updateCheckOutLimitations() {
+        this.checkOutDatepicker.updateCheckOutLimitations(this.checkInDatepicker.getDate());
+      },
+      showCheckOutDatepicker: function showCheckOutDatepicker() {
+        this.checkOutDatepicker.show();
+      }
+    });
+    MPHB.RoomBookSection = can.Control.extend({}, {
+      roomTypeId: null,
+      roomTitle: '',
+      roomPrice: 0,
+      quantitySelect: null,
+      bookButton: null,
+      confirmButton: null,
+      removeButton: null,
+      messageHolder: null,
+      messageWrapper: null,
+      form: null,
+      init: function init(el, args) {
+        this.reservationCart = args.reservationCart;
+        this.roomTypeId = parseInt(el.attr('data-room-type-id'));
+        this.roomTitle = el.attr('data-room-type-title');
+        this.roomPrice = parseFloat(el.attr('data-room-price'));
+        this.confirmButton = el.find('.mphb-confirm-reservation');
+        this.quantitySelect = el.find('.mphb-rooms-quantity');
+        this.messageWrapper = el.find('.mphb-rooms-reservation-message-wrapper');
+        this.messageHolder = el.find('.mphb-rooms-reservation-message');
+      },
+      /**
+       *
+       * @returns {int}
+       */
+      getRoomTypeId: function getRoomTypeId() {
+        return this.roomTypeId;
+      },
+      /**
+       *
+       * @returns {Number}
+       */
+      getPrice: function getPrice() {
+        return this.roomPrice;
+      },
+      '.mphb-book-button click': function mphbBookButton_click(button, e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var quantity = this.quantitySelect.length ? parseInt(this.quantitySelect.val()) : 1;
+        this.reservationCart.addToCart(this.roomTypeId, quantity);
+        if (!MPHB._data.settings.isDirectBooking) {
+          // Add message "N x ... has/have been added to your reservation."
+          // translators: %1$d: Number of accommodations added. %2$s: Accommodation type title. Keep the multiplication and quote entities.
+          var messagePattern = wp.i18n._n('%1$d &times; &ldquo;%2$s&rdquo; has been added to your reservation.', '%1$d &times; &ldquo;%2$s&rdquo; have been added to your reservation.', quantity, 'motopress-hotel-booking');
+          var message = messagePattern.replace('%1$d', quantity).replace('%2$s', this.roomTitle);
+          this.messageHolder.html(message);
+
+          // Show "N x ... has/have been added to your reservation." message
+          // Show "Remove" button
+          // Show "Confirm Reservation" button
+          this.element.addClass('mphb-rooms-added');
+        } else {
+          button.prop('disabled', true);
+
+          // Go to the Checkout immediately
+          this.reservationCart.confirmReservation();
+        }
+      },
+      '.mphb-remove-from-reservation click': function mphbRemoveFromReservation_click(el, e) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.reservationCart.removeFromCart(this.roomTypeId);
+        this.messageHolder.empty();
+        this.element.removeClass('mphb-rooms-added');
+      },
+      '.mphb-confirm-reservation click': function mphbConfirmReservation_click(el, e) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.reservationCart.confirmReservation();
+      }
+    });
+
+    /**
+     *
+     * @requires ./room-book-section.js
+     */
+    MPHB.ReservationCart = can.Control.extend({}, {
+      cartForm: null,
+      cartDetails: null,
+      roomBookSections: {},
+      cartContents: {},
+      init: function init(el, args) {
+        this.cartForm = el.find('#mphb-reservation-cart');
+        this.cartDetails = el.find('.mphb-reservation-details');
+        this.initRoomBookSections(el.find('.mphb-reserve-room-section'));
+      },
+      initRoomBookSections: function initRoomBookSections(sections) {
+        var self = this;
+        var bookSection;
+        $.each(sections, function (index, roomSection) {
+          bookSection = new MPHB.RoomBookSection($(roomSection), {
+            reservationCart: self
+          });
+          self.roomBookSections[bookSection.getRoomTypeId()] = bookSection;
+        });
+      },
+      addToCart: function addToCart(roomTypeId, quantity) {
+        this.cartContents[roomTypeId] = quantity;
+        this.updateCartView();
+        this.updateCartInputs();
+      },
+      removeFromCart: function removeFromCart(roomTypeId) {
+        delete this.cartContents[roomTypeId];
+        this.updateCartView();
+        this.updateCartInputs();
+      },
+      calcRoomsInCart: function calcRoomsInCart() {
+        var count = 0;
+        $.each(this.cartContents, function (roomTypeId, quantity) {
+          count += quantity;
+        });
+        return count;
+      },
+      calcTotalPrice: function calcTotalPrice() {
+        var total = 0;
+        var price = 0;
+        var self = this;
+        $.each(this.cartContents, function (roomTypeId, quantity) {
+          price = self.roomBookSections[roomTypeId].getPrice();
+          total += price * quantity;
+        });
+        return total;
+      },
+      updateCartView: function updateCartView() {
+        if (!$.isEmptyObject(this.cartContents)) {
+          var roomsCount = this.calcRoomsInCart();
+          // translators: %s: Number of accommodations selected. Select the plural form using the actual count.
+          var messageTemplate = wp.i18n._n('%s accommodation selected.', '%s accommodations selected.', roomsCount, 'motopress-hotel-booking');
+          var cartMessage = messageTemplate.replace('%s', roomsCount);
+          this.cartDetails.find('.mphb-cart-message').html(cartMessage);
+          var total = this.calcTotalPrice();
+          var totalMessage = MPHB.format_price(total, {
+            'trim_zeros': true
+          });
+          this.cartDetails.find('.mphb-cart-total-price>.mphb-cart-total-price-value').html(totalMessage);
+          this.cartForm.removeClass('mphb-empty-cart');
+        } else {
+          this.cartForm.addClass('mphb-empty-cart');
+        }
+      },
+      updateCartInputs: function updateCartInputs() {
+        // empty inputs
+        this.cartForm.find('[name^="mphb_rooms_details"]').remove();
+        var self = this;
+        $.each(this.cartContents, function (roomTypeId, quantity) {
+          var input = $('<input />', {
+            name: 'mphb_rooms_details[' + roomTypeId + ']',
+            type: 'hidden',
+            value: quantity
+          });
+          self.cartForm.prepend(input);
+        });
+      },
+      confirmReservation: function confirmReservation() {
+        this.cartForm.submit();
       }
     });
 

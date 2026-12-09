@@ -16,11 +16,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class BookingData extends AbstractPostData {
-
 	/**
 	 * @var Booking
 	 */
 	public $entity;
+
+	/**
+	 * @return string[]
+	 */
+	private static function getAvailableBookingStatuses(): array {
+		$dbStatuses  = array_keys( MPHB()->postTypes()->booking()->statuses()->getStatuses() );
+		$apiStatuses = mphb()->postTypes()->booking()->statuses()->unprefixStatuses( $dbStatuses );
+
+		return array_merge( $apiStatuses, $dbStatuses );
+	}
+
+	private static function getDefaultBookingStatus(): string {
+		$defaultStatus = MPHB()->postTypes()->booking()->statuses()->getDefaultNewBookingStatus();
+
+		return mphb()->postTypes()->booking()->statuses()->unprefixStatus( $defaultStatus );
+	}
 
 	public static function getRepository() {
 		return MPHB()->getBookingRepository();
@@ -37,8 +52,8 @@ class BookingData extends AbstractPostData {
 			'status'                  => array(
 				'description' => 'Booking status.',
 				'type'        => 'string',
-				'default'     => MPHB()->postTypes()->booking()->statuses()->getDefaultNewBookingStatus(),
-				'enum'        => array_keys( MPHB()->postTypes()->booking()->statuses()->getStatuses() ),
+				'default'     => self::getDefaultBookingStatus(),
+				'enum'        => self::getAvailableBookingStatuses(),
 				'context'     => array( 'view', 'edit' ),
 			),
 			'date_created'            => array(
@@ -429,6 +444,18 @@ class BookingData extends AbstractPostData {
 		);
 	}
 
+	protected function getStatus(): string {
+		$status = $this->entity->getStatus();
+
+		return mphb()->postTypes()->booking()->statuses()->unprefixStatus( $status );
+	}
+
+	protected function setStatus( string $status ): void {
+		$status = mphb()->postTypes()->booking()->statuses()->prefixStatus( $status );
+
+		$this->entity->setStatus( $status );
+	}
+
 	/**
 	 * @param array $accommodationPrices [{y-m-d} => {price_value}]
 	 *
@@ -572,7 +599,7 @@ class BookingData extends AbstractPostData {
 		foreach ( $paymentEntities as $paymentEntity ) {
 			$payments[] = array(
 				'id'                       => $paymentEntity->getId(),
-				'status'                   => str_replace( PaymentData::STATUS_PREFIX, '', $paymentEntity->getStatus() ),
+				'status'                   => mphb()->postTypes()->payment()->statuses()->unprefixStatus( $paymentEntity->getStatus() ),
 				'amount'                   => $paymentEntity->getAmount(),
 				'currency'                 => $paymentEntity->getCurrency(),
 				'has_pending_authed_funds' => $paymentEntity->hasPendingAuthedFunds(),

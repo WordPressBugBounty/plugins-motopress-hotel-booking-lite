@@ -28,7 +28,7 @@ class SeasonCPT extends EditableCPT {
 		$generalFields[] = Fields\FieldFactory::create(
 			'mphb_start_date',
 			array(
-				'type'       => 'datepicker',
+				'type'       => 'season-datepicker',
 				'label'      => __( 'Start date', 'motopress-hotel-booking' ),
 				'dependency' => array(
 					'as_min'         => 'mphb_end_date',
@@ -42,7 +42,7 @@ class SeasonCPT extends EditableCPT {
 		$generalFields[] = Fields\FieldFactory::create(
 			'mphb_end_date',
 			array(
-				'type'     => 'datepicker',
+				'type'     => 'season-datepicker',
 				'label'    => __( 'End date', 'motopress-hotel-booking' ),
 				'required' => true,
 				'readonly' => false,
