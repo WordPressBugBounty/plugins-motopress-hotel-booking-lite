@@ -4,7 +4,7 @@
  * Plugin Name: Hotel Booking Lite
  * Plugin URI: https://motopress.com/products/hotel-booking/
  * Description: Manage your hotel booking services. Perfect for hotels, villas, guest houses, hostels, and apartments of all sizes.
- * Version: 6.6.0
+ * Version: 6.6.1
  * Requires at least: 6.6
  * Requires PHP: 7.4
  * Author: MotoPress

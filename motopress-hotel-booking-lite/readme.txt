@@ -4,7 +4,7 @@ Donate link: https://motopress.com/
 Requires at least: 6.6
 Tags: hotel booking, reservation, hotel, booking engine, booking, booking calendar, booking system, calendar, online booking, airbnb, booking.com, homeaway, vrbo, tripadvisor, booking form, availability calendar, channel manager, property management system, vacation, travel
 Tested up to: 7.1
-Stable tag: 6.6.0
+Stable tag: 6.6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -175,6 +175,9 @@ MotoPress Hotel Booking plugin, Copyright (C) 2016, MotoPress https://motopress.
 MotoPress Hotel Booking plugin is distributed under the terms of the GNU GPL.
 
 == Changelog ==
+
+= 6.6.1, Dec 17 2026 =
+* Bug fix: Fixed an issue that could cause existing bookings to disappear after updating to version 6.6.0.
 
 = 6.6.0, Dec 8 2026 =
 * Improvement: Limited the default calendar export window to 30 days before today and two years ahead.

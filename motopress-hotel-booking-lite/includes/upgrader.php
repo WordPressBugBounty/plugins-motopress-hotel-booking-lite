@@ -143,9 +143,6 @@ class Upgrader {
 		'6.3.0' => array(
 			'prepareGoogleHotelsCalendarSyncForV6_3_0'
 		),
-		'6.6.0' => array(
-			'prefixBookingStatusesForV6_6_0',
-		),
 	);
 
 	public function __construct() {
@@ -159,6 +156,7 @@ class Upgrader {
 
 		$this->checkVersion();
 
+		add_action( 'init', array( Upgrades\BookingStatusMigrator_6_6_0::class, 'migrate' ), 1 );
 		add_action( 'init', array( $this, 'upgrade' ) );
 		add_action( 'admin_init', array( $this, 'showUpgradeNotice' ) );
 		add_action( 'mphb_import_end', array( $this, 'upgradeAfterImport' ) );
@@ -1277,10 +1275,5 @@ class Upgrader {
 		foreach ( GoogleHotels\GoogleHotelsHelper::getSyncedRoomTypeIds() as $roomTypeId ) {
 			GoogleHotels\RoomTypeSnapshotHelper::createSnapshotsForRoomType( $roomTypeId );
 		}
-	}
-
-	/** @return false|string False on success, or this callback's name to retry. */
-	public function prefixBookingStatusesForV6_6_0() {
-		return Upgrades\BookingStatusMigrator_6_6_0::run() ? false : __FUNCTION__;
 	}
 }

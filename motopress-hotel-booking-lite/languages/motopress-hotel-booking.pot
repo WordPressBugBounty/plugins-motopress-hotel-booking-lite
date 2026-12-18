@@ -2,16 +2,16 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Hotel Booking 6.6.0\n"
+"Project-Id-Version: Hotel Booking 6.6.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/motopress-hotel-booking\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T13:20:58+00:00\n"
+"POT-Creation-Date: 2026-12-17T21:45:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"X-Generator: WP-CLI 3.0.1\n"
 "X-Domain: motopress-hotel-booking\n"
 
 #. Plugin Name of the plugin
@@ -2453,7 +2453,7 @@ msgid "Allow customers to log into their existing account during checkout."
 msgstr ""
 
 #: includes/admin/menu-pages/settings-menu-page.php:489
-#: includes/upgrader.php:779
+#: includes/upgrader.php:777
 #: includes/wizard.php:164
 msgid "Booking Cancellation"
 msgstr ""
@@ -5233,7 +5233,7 @@ msgid "Link to My Account page"
 msgstr ""
 
 #: includes/emails/templaters/email-templater.php:563
-#: includes/upgrader.php:896
+#: includes/upgrader.php:894
 #: includes/wizard.php:213
 msgid "My Account"
 msgstr ""

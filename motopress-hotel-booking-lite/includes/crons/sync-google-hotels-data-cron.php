@@ -13,6 +13,9 @@ class SyncGoogleHotelsDataCron extends AbstractCron {
 	private const SYNC_ATTEMPTS_DELAY_IN_SECONDS         = 300; // 5 minutes
 	private const MAX_COUNT_OF_SYNC_ATTEMPTS             = 3;
 
+	// The server accepts up to 900 characters; a caption is optional, so a long one is cut, not refused.
+	private const MAX_IMAGE_DESCRIPTION_LENGTH = 400;
+
 	public const SYNC_STATE_KEY_SYNC_STATUS              = 'sync_status';
 	public const SYNC_STATE_KEY_NEEDS_RESYNC             = 'needs_resync';
 	public const SYNC_STATE_KEY_ATTEMPTS_COUNT           = 'attempts_count';
@@ -473,6 +476,7 @@ class SyncGoogleHotelsDataCron extends AbstractCron {
 				'is_plugin_pro_version' => ! defined( 'MPHB_IS_LITE' ) || ! MPHB_IS_LITE,
 				'plugin_version'        => MPHB()->getVersion(),
 				'admin_email'           => get_option( 'admin_email' ),
+				'timezone'              => wp_timezone_string(),
 				'data_schema_version'   => GoogleHotelsHelper::SCHEMA_VERSION,
 				'properties'            => $this->getPropertiesData( $roomTypesForGoogleHotels ),
 				'room_types'            => $this->getRoomTypesData( $roomTypesForGoogleHotels ),
@@ -596,7 +600,7 @@ class SyncGoogleHotelsDataCron extends AbstractCron {
 					'date'   => get_post_timestamp( $image_id ),
 				);
 
-				$description = wp_strip_all_tags( wp_get_attachment_caption( $image_id ) );
+				$description = mb_substr( wp_strip_all_tags( wp_get_attachment_caption( $image_id ) ), 0, self::MAX_IMAGE_DESCRIPTION_LENGTH, 'UTF-8' );
 
 				if ( ! empty( $description ) ) {
 					$image['description'] = array(
@@ -709,7 +713,7 @@ class SyncGoogleHotelsDataCron extends AbstractCron {
 					'date'   => get_post_timestamp( $image_id ),
 				);
 
-				$description = wp_strip_all_tags( wp_get_attachment_caption( $image_id ) );
+				$description = mb_substr( wp_strip_all_tags( wp_get_attachment_caption( $image_id ) ), 0, self::MAX_IMAGE_DESCRIPTION_LENGTH, 'UTF-8' );
 
 				if ( ! empty( $description ) ) {
 					$photo['description'] = array(
